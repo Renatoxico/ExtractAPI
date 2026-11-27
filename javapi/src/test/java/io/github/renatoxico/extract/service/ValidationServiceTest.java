@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -332,5 +333,43 @@ class ValidationServiceTest {
         List<Expense> result = validationService.validateExpenses(expenses);
 
         assertEquals(0, result.size());
+    }
+
+    @Test
+    void validationNeverLogsUploadedFilenames() {
+        ch.qos.logback.classic.Logger logger =
+            (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(ValidationService.class);
+        ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent> appender =
+            new ch.qos.logback.core.read.ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            String secretName = "joao-silva-extrato-123.pdf";
+            validationService.validateFiles(new MultipartFile[] {
+                new MockMultipartFile("file", secretName, "application/pdf", new byte[10])});
+            validationService.validateFiles(new MultipartFile[] {
+                new MockMultipartFile("file", "maria-santos-fatura.pdf", "application/pdf", new byte[1024 * 1024 + 1])});
+            validationService.validateFiles(new MultipartFile[] {
+                new MockMultipartFile("file", "ana-souza-fatura.txt", "text/plain", new byte[10])});
+            assertThat(appender.list).isNotEmpty();
+            assertThat(appender.list).allSatisfy(event -> assertThat(event.getFormattedMessage())
+                .doesNotContain("joao", "maria", "ana-souza", ".pdf", ".txt"));
+        } finally {
+            logger.detachAppender(appender);
+        }
+    }
+
+    @Test
+    void productionMultipartLimitsFitSixFilesAtTheFileLimit() throws Exception {
+        java.util.Properties props = new java.util.Properties();
+        try (var in = java.nio.file.Files.newInputStream(java.nio.file.Path.of("src/main/resources/application.properties"))) {
+            props.load(in);
+        }
+        long perFile = DataSize.parse(props.getProperty("spring.servlet.multipart.max-file-size")).toBytes();
+        long request = DataSize.parse(props.getProperty("spring.servlet.multipart.max-request-size")).toBytes();
+        assertEquals(1024 * 1024, perFile);
+        // Six files plus multipart boundaries and headers must fit; keep nginx client_max_body_size in sync.
+        assertThat(request).isGreaterThanOrEqualTo(6 * perFile + 512 * 1024);
+        assertEquals(7L * 1024 * 1024, request);
     }
 }
