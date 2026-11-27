@@ -6,6 +6,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.boot.autoconfigure.web.servlet.MultipartProperties;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
@@ -90,6 +92,23 @@ class ValidationServiceTest {
 
         assertFalse(result.valid());
         assertEquals("INVALID_FILE_TYPE", result.errorCode());
+    }
+
+    @Test
+    void testValidateFiles_SixFilesAtConfiguredOneMegabyteLimit_ReturnsSuccess() {
+        MultipartProperties multipart = new MultipartProperties();
+        multipart.setMaxFileSize(DataSize.ofMegabytes(1));
+        ValidationService configuredValidation = new ValidationService(multipart);
+        MultipartFile[] files = new MultipartFile[6];
+        for (int index = 0; index < files.length; index++) {
+            files[index] = new MockMultipartFile(
+                "file", "statement" + index + ".pdf", "application/pdf", new byte[1024 * 1024]);
+        }
+
+        assertTrue(configuredValidation.validateFiles(files).valid());
+        MultipartFile oversized = new MockMultipartFile(
+            "file", "statement.pdf", "application/pdf", new byte[1024 * 1024 + 1]);
+        assertEquals("FILE_TOO_BIG", configuredValidation.validateFiles(new MultipartFile[] {oversized}).errorCode());
     }
 
     @Test
