@@ -21,6 +21,9 @@ class LegalDocumentServiceTest {
         String text = stripTags(terms.html());
 
         assertThat(text).contains("Termos de Uso do Somai");
+        assertThat(text).contains("13/11/2026", "1 MB", "CSV na web e no app iOS", "conta Google ou Microsoft");
+        assertThat(text).contains("No momento, o Somai é gratuito.");
+        assertThat(text).doesNotContain("512 KB", "e-mail e senha");
         assertThat(text).contains("O Somai lê extratos bancários e faturas de cartão de crédito em PDF enviados por você.");
         assertThat(text).doesNotContain("RASCUNHO");
         assertThat(text).contains("comarca de São Carlos/SP");
@@ -36,6 +39,9 @@ class LegalDocumentServiceTest {
         String text = stripTags(privacy.html());
 
         assertThat(text).contains("Política de Privacidade do Somai");
+        assertThat(text).contains("13/11/2026", "1 MB", "CSV na web e no app iOS", "conta Google ou Microsoft");
+        assertThat(text).contains("Google Fonts", "endereço IP");
+        assertThat(text).doesNotContain("512 KB", "e-mail e senha", "Quem guarda a senha");
         assertThat(text).contains("Não tratamos dados de menores de 18 anos. O serviço é destinado apenas a maiores de idade.");
         assertThat(text).contains("Lei nº 13.709/2018");
         assertThat(privacy.html()).contains("<table");

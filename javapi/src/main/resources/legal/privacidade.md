@@ -1,6 +1,6 @@
 # Política de Privacidade do Somai
 
-**Última atualização:** 31/10/2026
+**Última atualização:** 13/11/2026
 **Vigência:** a partir de 31/10/2026
 
 O Somai (https://somai.renatoxico.net e app para iOS) transforma extratos bancários e faturas de cartão em PDF em um relatório de gastos por categoria. Esta Política explica, conforme a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018, "LGPD"), quais dados pessoais tratamos, por que tratamos, com quem compartilhamos, por quanto tempo guardamos e como você exerce seus direitos.
@@ -19,17 +19,15 @@ O controlador dos seus dados pessoais é:
 
 ### 2.1 Dados da conta (login)
 
-O login é feito pelo **Firebase Authentication**, do Google: na web, com conta Google ou Microsoft; no app iOS, com conta Google, conta Microsoft ou e-mail e senha. Recebemos do Firebase e guardamos no nosso banco de dados:
+O login é feito pelo **Firebase Authentication**, do Google: na web e no app iOS, com conta Google ou Microsoft. Recebemos do Firebase e guardamos no nosso banco de dados:
 
 - identificador do usuário no Firebase (UID);
 - e-mail;
 - nome de exibição e URL da foto de perfil, quando a conta Google os informa.
 
-Quem guarda a senha (login por e-mail no iOS) é o Firebase. Nós não temos acesso a ela.
-
 ### 2.2 Arquivos que você envia (extratos e faturas em PDF)
 
-- São aceitos até 6 arquivos PDF por envio, cada um com no máximo 512 KB.
+- São aceitos até 6 arquivos PDF por envio, cada um com no máximo 1 MB.
 - O texto do PDF é lido **em memória** no nosso servidor. **O arquivo original não é gravado** em disco nem no banco de dados depois do processamento.
 - **O nome do arquivo** pode aparecer nos registros técnicos (logs) do servidor e em mensagens de erro. Por isso, recomendamos não colocar dados pessoais no nome do arquivo. Os logs são guardados pelo prazo do item 6.
 
@@ -72,6 +70,7 @@ Dados financeiros não são "dados pessoais sensíveis" na definição do art. 5
 
 ## 4. Com quem compartilhamos (operadores)
 
+- **Google Fonts (Google LLC):** fornece as fontes usadas na web. Ao carregar a página, seu navegador se conecta aos servidores do Google e envia seu endereço IP e informações técnicas da requisição. Esses dados podem ser tratados fora do Brasil.
 - **Google Firebase Authentication (Google LLC):** login e gestão de contas.
 - **Google Gemini API (Google LLC):** sugere a categoria de cada gasto. **Enviamos apenas as descrições das transações** (por exemplo, "PADARIA SAO JOSE") e um número interno de tarefa. **Não enviamos** o arquivo PDF, valores, datas, seu e-mail nem identificadores da sua conta. O modelo usado atualmente é da família Gemini Flash. A chave da API usada pelo Somai está no nível pago da Gemini API, em que o Google não usa esses dados para melhorar ou treinar seus modelos.
 - **Provedor de e-mail (Gmail/Google Workspace, via SMTP):** envia alertas operacionais **somente para os administradores**. Esses alertas podem conter descrições de transações cuja categorização falhou. Usuários não recebem esses e-mails.
@@ -119,7 +118,7 @@ Nenhum sistema é 100% seguro. Se houver um incidente de segurança com risco ou
 Você pode, a qualquer momento e sem custo:
 
 1. confirmar se tratamos seus dados;
-2. acessar seus dados. Seus relatórios ficam no histórico do app e podem ser exportados em CSV;
+2. acessar seus dados. Seus relatórios ficam no histórico e podem ser exportados em CSV na web e no app iOS;
 3. corrigir dados incompletos, inexatos ou desatualizados;
 4. pedir anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desconformidade com a LGPD;
 5. pedir a portabilidade dos dados (exportação CSV dos relatórios);
