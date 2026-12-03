@@ -1,7 +1,7 @@
 <script>
   let { files, onRemove } = $props();
 
-  const MAX_SIZE = 512 * 1024;
+  const MAX_SIZE = 1024 * 1024;
 
   function formatSize(bytes) {
     if (bytes < 1024) return `${bytes} B`;
@@ -23,7 +23,7 @@
         <span class="file-name">{file.name}</span>
         <span class="file-size" class:oversized>{formatSize(file.size)}</span>
         {#if oversized}
-          <span class="file-warning" title="Arquivo maior que 512 KB">⚠</span>
+          <span class="file-warning" title="Arquivo maior que 1 MB">⚠</span>
         {/if}
         <button class="remove-btn" onclick={() => onRemove(i)} aria-label="Remover {file.name}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
