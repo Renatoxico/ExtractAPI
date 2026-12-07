@@ -88,8 +88,8 @@ public class ExpenseReportingService {
         String[] header = {"expenseId", "expenseName", "category", "amount", "date", "reportId"};
         return writeCsv(header, expenses.stream().map(expense -> new String[]{
             value(expense.getId()),
-            value(expense.getExpenseName()),
-            value(expense.getCategory()),
+            neutralizeFormula(value(expense.getExpenseName())),
+            neutralizeFormula(value(expense.getCategory())),
             value(expense.getAmount()),
             V2_DATE.format(v2ReportMapper.parseDate(expense.getDate())),
             value(expense.getReportId())
@@ -140,6 +140,19 @@ public class ExpenseReportingService {
     private ProcessingException reportNotFound() {
         return new ProcessingException(
             "No report found for the provided report ID", HttpStatus.NOT_FOUND, "REPORT_NOT_FOUND");
+    }
+
+    /**
+     * Prefix cells that start with =, +, -, @, tab, carriage return, or line feed with a single
+     * quote to prevent spreadsheet apps from interpreting them as formulas.
+     * Applied to free-text columns only: numeric columns such as a negative amount must stay numbers.
+     */
+    static String neutralizeFormula(String cell) {
+        if (cell == null || cell.isEmpty()) return cell;
+        char first = cell.charAt(0);
+        return (first == '=' || first == '+' || first == '-' || first == '@'
+            || first == '\t' || first == '\r' || first == '\n')
+            ? "'" + cell : cell;
     }
 
     private static String value(Object value) {

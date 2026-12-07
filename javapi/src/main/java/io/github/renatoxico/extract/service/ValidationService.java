@@ -54,23 +54,24 @@ public class ValidationService {
             String contentType = file.getContentType();
             String fileName = file.getOriginalFilename();
 
-            LOG.info("Validating file: {} ({}KB, type: {})", fileName, fileSizeKB, contentType);
+            // Never log the uploaded filename: it can contain personal data.
+            LOG.info("Validating file ({}KB, type: {})", fileSizeKB, contentType);
 
             boolean isValidType = "application/pdf".equals(contentType);
             boolean hasValidExtension = fileName != null && (fileName.toLowerCase().endsWith(".pdf"));
 
             if (file.getSize() > maxFileBytes) {
-                LOG.warn("File {} is too large: {}KB (max: {}KB)", fileName, fileSizeKB, maxFileBytes / 1024);
+                LOG.warn("File is too large: {}KB (max: {}KB)", fileSizeKB, maxFileBytes / 1024);
                 return new FileValidationResult(false,
-                    "File '" + fileName + "' is too large: " + fileSizeKB + "KB (maximum " + maxFileBytes / 1024 + "KB)",
+                    "File is too large (maximum " + maxFileBytes / 1024 + "KB)",
                     "FILE_TOO_BIG",
                     HttpStatus.BAD_REQUEST);
             }
 
             if (!isValidType || !hasValidExtension) {
-                LOG.warn("File {} has invalid type or extension", fileName);
+                LOG.warn("File has invalid type or extension (type: {})", contentType);
                 return new FileValidationResult(false,
-                    "File '" + fileName + "' is not a valid PDF file",
+                    "File is not a valid PDF file",
                     "INVALID_FILE_TYPE",
                     HttpStatus.BAD_REQUEST);
             }

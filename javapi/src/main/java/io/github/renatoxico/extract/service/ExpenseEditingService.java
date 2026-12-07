@@ -13,12 +13,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 @Service
 public class ExpenseEditingService {
+    static final int MAX_NAME_LENGTH = 120;
+    static final BigDecimal MAX_AMOUNT = new BigDecimal("1000000");
+
     private final ExpenseReportAccessService accessService;
     private final ExpenseRepository expenses;
     private final ExpenseReportRepository reports;
@@ -68,8 +72,17 @@ public class ExpenseEditingService {
         accessService.requireOwnership(reportId, userId);
         requireText(request.name(), "name");
         requireCategory(request.category());
+        if (request.name().trim().length() > MAX_NAME_LENGTH) {
+            throw invalid("name must have at most " + MAX_NAME_LENGTH + " characters");
+        }
         if (request.amount() == null || request.amount().signum() <= 0) {
             throw invalid("amount must be greater than zero");
+        }
+        if (request.amount().compareTo(MAX_AMOUNT) > 0) {
+            throw invalid("amount must be at most 1000000");
+        }
+        if (request.amount().stripTrailingZeros().scale() > 2) {
+            throw invalid("amount must have at most 2 decimal places");
         }
         LocalDate date;
         try {
