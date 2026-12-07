@@ -63,7 +63,7 @@ public class ValidationService {
             if (file.getSize() > maxFileBytes) {
                 LOG.warn("File is too large: {}KB (max: {}KB)", fileSizeKB, maxFileBytes / 1024);
                 return new FileValidationResult(false,
-                    "File '" + fileName + "' is too large: " + fileSizeKB + "KB (maximum " + maxFileBytes / 1024 + "KB)",
+                    "File is too large (maximum " + maxFileBytes / 1024 + "KB)",
                     "FILE_TOO_BIG",
                     HttpStatus.BAD_REQUEST);
             }
@@ -71,7 +71,7 @@ public class ValidationService {
             if (!isValidType || !hasValidExtension) {
                 LOG.warn("File has invalid type or extension (type: {})", contentType);
                 return new FileValidationResult(false,
-                    "File '" + fileName + "' is not a valid PDF file",
+                    "File is not a valid PDF file",
                     "INVALID_FILE_TYPE",
                     HttpStatus.BAD_REQUEST);
             }

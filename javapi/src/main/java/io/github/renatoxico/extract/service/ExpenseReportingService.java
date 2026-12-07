@@ -143,14 +143,15 @@ public class ExpenseReportingService {
     }
 
     /**
-     * Spreadsheet apps run cells that start with = + - @ (or tab/CR) as formulas. Prefix them with a
-     * single quote so statement text or manual names cannot execute when the CSV is opened.
+     * Prefix cells that start with =, +, -, @, tab, carriage return, or line feed with a single
+     * quote to prevent spreadsheet apps from interpreting them as formulas.
      * Applied to free-text columns only: numeric columns such as a negative amount must stay numbers.
      */
     static String neutralizeFormula(String cell) {
         if (cell == null || cell.isEmpty()) return cell;
         char first = cell.charAt(0);
-        return (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r')
+        return (first == '=' || first == '+' || first == '-' || first == '@'
+            || first == '\t' || first == '\r' || first == '\n')
             ? "'" + cell : cell;
     }
 

@@ -76,7 +76,7 @@ class ValidationServiceTest {
         assertFalse(result.valid());
         assertEquals("INVALID_FILE_TYPE", result.errorCode());
         assertEquals(HttpStatus.BAD_REQUEST, result.httpStatus());
-        assertTrue(result.message().contains("not a valid PDF"));
+        assertThat(result.message()).contains("not a valid PDF").doesNotContain(file.getOriginalFilename());
     }
 
     @Test
@@ -93,6 +93,7 @@ class ValidationServiceTest {
 
         assertFalse(result.valid());
         assertEquals("INVALID_FILE_TYPE", result.errorCode());
+        assertThat(result.message()).doesNotContain(file.getOriginalFilename());
     }
 
     @Test
@@ -128,7 +129,7 @@ class ValidationServiceTest {
         assertFalse(result.valid());
         assertEquals("FILE_TOO_BIG", result.errorCode());
         assertEquals(HttpStatus.BAD_REQUEST, result.httpStatus());
-        assertTrue(result.message().contains("too large"));
+        assertThat(result.message()).contains("too large", "maximum 1024KB").doesNotContain(file.getOriginalFilename());
     }
 
     @Test

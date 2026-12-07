@@ -17,8 +17,22 @@ test('container nginx body limit fits six 1 MB files plus multipart overhead and
   for (const limit of limits) assert.equal(limit, request);
 });
 
-test('container nginx sends HSTS only when TLS was terminated upstream', () => {
-  assert.match(nginx, /Strict-Transport-Security \$hsts_header always/);
-  assert.match(nginx, /"http:https" "max-age=300"/);
-  assert.match(nginx, /default ""/);
+test('container nginx sends one year of HSTS for HTTPS requests only', () => {
+  const headers = nginx.match(/^\s*add_header\s+Strict-Transport-Security\b[^;]*;/gim) ?? [];
+  assert.deepEqual(headers.map(line => line.trim()), ['add_header Strict-Transport-Security $hsts_header always;']);
+  assert.doesNotMatch(nginx, /includeSubDomains/i);
+
+  const map = /map "\$scheme:\$http_x_forwarded_proto" \$hsts_header\s*\{([^}]*)\}/.exec(nginx);
+  assert.ok(map);
+  assert.match(map[1], /^\s*default "";/m);
+  assert.match(map[1], /^\s*~\^https: "max-age=31536000";/m);
+  const forwarded = /^\s*"~\*([^"]+)" "max-age=31536000";/m.exec(map[1]);
+  assert.ok(forwarded);
+  const matchesForwardedHttps = new RegExp(forwarded[1], 'i');
+  for (const proto of ['https', 'HTTPS', 'https, https', 'HTTPS , http']) {
+    assert.ok(matchesForwardedHttps.test('http:' + proto), proto);
+  }
+  for (const proto of ['', 'http', 'http, https', 'httpsx']) {
+    assert.ok(!matchesForwardedHttps.test('http:' + proto), proto);
+  }
 });
