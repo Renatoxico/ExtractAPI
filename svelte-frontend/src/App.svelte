@@ -2,7 +2,7 @@
   import { onMount } from 'svelte'
   import { onAuthStateChanged } from 'firebase/auth'
   import { auth } from './lib/firebase.js'
-  import { processFiles, fetchReportHistory, fetchSummary } from './lib/api.js'
+  import { processFiles, fetchReportHistory, fetchSummary, exportReportCsv } from './lib/api.js'
   import { formatBRL, formatCreatedAt, formatCount } from './lib/formatters.js'
   import { computeMonthWithMostTransactions } from './lib/computeStats.js'
 
@@ -17,7 +17,7 @@
   import AuthControls from './components/AuthControls.svelte'
 
   const MAX_FILES = 6
-  const MAX_SIZE = 512 * 1024
+  const MAX_SIZE = 1024 * 1024
 
   let files = $state([])
   let reportId = $state('')
@@ -32,6 +32,7 @@
   let historyError = $state('')
   let historyOpen = $state(false)
   let loadingReportId = $state('')
+  let exporting = $state(false)
 
   let monthStat = $derived(computeMonthWithMostTransactions(result?.expenses))
   let mostRecurring = $derived(
@@ -162,6 +163,35 @@
     }
   }
 
+  async function handleExportCsv() {
+    if (!user || !result || exporting) return
+    const selectedReportId = result.reportId
+    const expectedUid = user.uid
+    exporting = true
+    error = null
+    try {
+      const csv = await exportReportCsv(selectedReportId)
+      if (auth.currentUser?.uid !== expectedUid || result?.reportId !== selectedReportId) return
+      const url = URL.createObjectURL(csv)
+      const link = document.createElement('a')
+      try {
+        link.href = url
+        link.download = `expenses_${selectedReportId}.csv`
+        document.body.appendChild(link)
+        link.click()
+      } finally {
+        link.remove()
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
+    } catch (err) {
+      if (auth.currentUser?.uid === expectedUid && result?.reportId === selectedReportId) {
+        error = { ...toUiError(err), errorCode: 'CSV_EXPORT_ERROR' }
+      }
+    } finally {
+      exporting = false
+    }
+  }
+
   function reset() {
     result = null
     files = []
@@ -235,7 +265,7 @@
           </div>
 
           {#if !user && authReady}
-            <div class="signin-note">Entre com o Google para processar extratos e acessar seu histórico.</div>
+            <div class="signin-note">Entre com Google ou Microsoft para processar extratos e acessar seu histórico.</div>
             <p class="consent-note">
               Ao entrar, você concorda com os <a href="/terms">Termos</a> e a <a href="/privacy">Política de Privacidade</a>.
             </p>
@@ -318,6 +348,12 @@
               </div>
             </dl>
           </header>
+
+          <div class="report-actions">
+            <button class="submit-btn" disabled={!user || exporting} aria-busy={exporting} onclick={handleExportCsv}>
+              {exporting ? 'Exportando...' : 'Exportar CSV'}
+            </button>
+          </div>
 
           <div class="top-row">
             <div class="chart-panel panel">
@@ -438,6 +474,7 @@
 
   .report-section { display: flex; flex-direction: column; gap: 1.35rem; }
   .report-heading { padding: 0.5rem 0 0.25rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+  .report-actions { display: flex; justify-content: flex-end; }
   .report-meta { margin: 0; display: grid; grid-template-columns: minmax(170px, 1.5fr) repeat(3, auto); gap: 0; border-top: 1px solid var(--panel-border); border-bottom: 1px solid var(--panel-border); }
   .report-meta div { min-width: 0; padding: 0.65rem 0.9rem; border-left: 1px solid rgba(255,255,255,0.06); }
   .report-meta div:first-child { border-left: 0; }

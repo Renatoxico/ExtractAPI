@@ -129,6 +129,21 @@ class ExpenseEditingIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM expense_classification", Long.class)).isZero();
     }
 
+    @Test
+    void manualAcceptsBoundaryNameAndAmount() throws Exception {
+        String name = "N".repeat(120);
+        mvc.perform(post(BASE).contentType("application/json")
+                .content("{\"name\":\" " + name + " \",\"amount\":1000000.00,\"date\":\"2025-01-01\",\"category\":\"Supermercado\"}"))
+            .andExpect(status().isCreated());
+        mvc.perform(post(BASE).contentType("application/json")
+                .content("{\"name\":\"CENT\",\"amount\":0.01,\"date\":\"2025-01-01\",\"category\":\"Supermercado\"}"))
+            .andExpect(status().isCreated());
+        mvc.perform(post(BASE).contentType("application/json")
+                .content("{\"name\":\"TRAILING\",\"amount\":12.500,\"date\":\"2025-01-01\",\"category\":\"Supermercado\"}"))
+            .andExpect(status().isCreated());
+        assertThat(expenses.count()).isEqualTo(7);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"{}", "{\"expenseName\":\" \",\"newCategory\":\"Supermercado\"}",
         "{\"expenseName\":\"SHOP\",\"newCategory\":\"invalid\"}", "{\"expenseName\":\"SHOP\"}", "null", "{"})
@@ -146,8 +161,14 @@ class ExpenseEditingIntegrationTest {
         "{\"name\":\"X\",\"amount\":1,\"date\":\"2025-02-29\",\"category\":\"Supermercado\"}",
         "{\"name\":\"X\",\"amount\":1,\"date\":\"31/02/2025\",\"category\":\"Supermercado\"}",
         "{\"name\":\"X\",\"amount\":1,\"category\":\"Supermercado\"}",
-        "{\"name\":\"X\",\"amount\":1,\"date\":\"2025-01-01\",\"category\":\"invalid\"}"})
+        "{\"name\":\"X\",\"amount\":1,\"date\":\"2025-01-01\",\"category\":\"invalid\"}",
+        "{\"name\":\"X\",\"amount\":1000000.01,\"date\":\"2025-01-01\",\"category\":\"Supermercado\"}",
+        "{\"name\":\"X\",\"amount\":1e9,\"date\":\"2025-01-01\",\"category\":\"Supermercado\"}",
+        "{\"name\":\"X\",\"amount\":1.005,\"date\":\"2025-01-01\",\"category\":\"Supermercado\"}",
+        "{\"name\":\"X\",\"amount\":1E-999999999,\"date\":\"2025-01-01\",\"category\":\"Supermercado\"}",
+        "{\"name\":\"%s\",\"amount\":1,\"date\":\"2025-01-01\",\"category\":\"Supermercado\"}"})
     void manualValidationUsesNormalErrorAndDoesNotInsert(String body) throws Exception {
+        body = body.replace("%s", "N".repeat(121));
         normalError(mvc.perform(post(BASE).contentType("application/json").content(body)), 400);
         assertThat(expenses.count()).isEqualTo(4);
     }

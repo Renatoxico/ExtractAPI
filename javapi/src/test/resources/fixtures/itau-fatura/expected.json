@@ -1,0 +1,53 @@
+{
+  "bank" : "ITAU",
+  "documentType" : "FATURA",
+  "reconciliation" : "MATCH",
+  "confidence" : "HIGH",
+  "ignoredIncome" : "0",
+  "transactions" : [ {
+    "date" : "26/12/2024",
+    "description" : "LOJA EXEMPLO 02/10",
+    "amount" : "150.00",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "05/01/2025",
+    "description" : "POSTO EXEMPLO",
+    "amount" : "180.50",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "07/01/2025",
+    "description" : "SUPERMERCADO EXEMPLO",
+    "amount" : "432.17",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "10/01/2025",
+    "description" : "DROGARIA EXEMPLO",
+    "amount" : "58.90",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "15/01/2025",
+    "description" : "RESTAURANTE COM NOME MUITO LONGO UNIDADE CENTRO",
+    "amount" : "96.40",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "20/01/2025",
+    "description" : "ESTORNO LOJA EXEMPLO",
+    "amount" : "-50.00",
+    "kind" : "REFUND"
+  }, {
+    "date" : "22/01/2025",
+    "description" : "SPOTIFY",
+    "amount" : "34.88",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "22/01/2025",
+    "description" : "IOF COMPRA INTERNACIONAL",
+    "amount" : "1.22",
+    "kind" : "FEE"
+  }, {
+    "date" : "25/01/2025",
+    "description" : "ANUIDADE DIFERENCIADA 03/12",
+    "amount" : "35.00",
+    "kind" : "FEE"
+  } ]
+}

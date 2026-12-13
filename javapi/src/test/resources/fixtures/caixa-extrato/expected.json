@@ -1,0 +1,28 @@
+{
+  "bank" : "CAIXA",
+  "documentType" : "EXTRATO",
+  "reconciliation" : "MATCH",
+  "confidence" : "HIGH",
+  "ignoredIncome" : "1200.00",
+  "transactions" : [ {
+    "date" : "03/01/2025",
+    "description" : "PIX ENVIADO",
+    "amount" : "300.00",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "05/01/2025",
+    "description" : "PAG BOLETO",
+    "amount" : "150.75",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "07/01/2025",
+    "description" : "COMPRA ELO",
+    "amount" : "62.30",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "10/01/2025",
+    "description" : "TARIFA CESTA",
+    "amount" : "25.00",
+    "kind" : "DEBIT"
+  } ]
+}

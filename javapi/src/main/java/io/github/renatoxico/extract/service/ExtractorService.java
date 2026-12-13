@@ -19,13 +19,13 @@ public class ExtractorService {
     public String extractText(MultipartFile pdf) {
         String output;
         try (PDDocument pdfDoc = Loader.loadPDF(pdf.getBytes())) {
-            LOG.info("Extracting text from PDF: {}", pdf.getOriginalFilename());
+            LOG.info("Extracting text from PDF ({} bytes)", pdf.getSize());
             PDFTextStripper ripper = new PDFTextStripper();
             output = ripper.getText(pdfDoc);
             LOG.info("Successfully extracted {} characters from PDF", output.length());
             return output;
         } catch (IOException e){
-            LOG.error("Failed to extract text from PDF {}: {}", pdf.getOriginalFilename(), e.getMessage(), e);
+            LOG.error("Failed to extract text from PDF ({} bytes)", pdf.getSize(), e);
             throw new ProcessingException(
                 "Failed to extract text from PDF: " + e.getMessage(),
                 HttpStatus.UNPROCESSABLE_ENTITY,

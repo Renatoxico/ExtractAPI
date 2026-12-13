@@ -1,0 +1,28 @@
+{
+  "bank" : "BRADESCO",
+  "documentType" : "EXTRATO",
+  "reconciliation" : "MATCH",
+  "confidence" : "HIGH",
+  "ignoredIncome" : "4300.00",
+  "transactions" : [ {
+    "date" : "02/01/2025",
+    "description" : "TRANSFERENCIA PIX DES: LOJA EXEMPLO 02/01",
+    "amount" : "120.00",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "03/01/2025",
+    "description" : "PAGTO ELETRON COBRANCA",
+    "amount" : "89.90",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "03/01/2025",
+    "description" : "VISA ELECTRON",
+    "amount" : "45.00",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "06/01/2025",
+    "description" : "TARIFA BANCARIA",
+    "amount" : "29.90",
+    "kind" : "DEBIT"
+  } ]
+}

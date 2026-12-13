@@ -48,7 +48,7 @@
     </svg>
   </div>
   <p class="upload-title">Arraste seus PDFs aqui</p>
-  <p class="upload-sub">ou clique para selecionar · máx. 6 arquivos · 512 KB cada</p>
+  <p class="upload-sub">ou clique para selecionar · máx. 6 arquivos · 1 MB cada</p>
 </div>
 
 <style>

@@ -1,7 +1,6 @@
 package io.github.renatoxico.extract.service;
 
 import io.github.renatoxico.extract.model.Expense;
-import io.github.renatoxico.extract.repo.ExpenseRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -12,7 +11,6 @@ import java.math.BigDecimal;
 import java.time.*;
 import java.util.*;
 import static org.assertj.core.api.Assertions.*;
-import static org.mockito.Mockito.mock;
 
 class ParserSafetyNetTest {
     private final ValidationService validation = new ValidationService(
@@ -45,10 +43,10 @@ class ParserSafetyNetTest {
     @ParameterizedTest
     @CsvSource({"1234,1234.56", "1.234,1234.56", "1234567,1234567.56", "1.234.567,1234567.56", "-1234,-1234.56", "-1.234,-1234.56"})
     void parsesEntireAmount(String integral, String expected) {
-        ObjectifierService parser = new ObjectifierService(mock(ExpenseRepository.class), validation);
-        List<Expense> rows = parser.objectifyExtract(new io.github.renatoxico.extract.model.ExpenseReport("a".repeat(32), null), List.of("01/01/2025 LOJA " + integral + ",56"));
+        var rows = new io.github.renatoxico.extract.parser.StatementParser()
+            .parse("01/01/2025 LOJA " + integral + ",56").transactions();
         assertThat(rows).hasSize(1);
-        assertThat(rows.getFirst().getAmount()).isEqualByComparingTo(expected);
+        assertThat(rows.getFirst().amount()).isEqualByComparingTo(expected);
     }
 
     @Test

@@ -98,6 +98,38 @@ export async function fetchReportHistory() {
   return json
 }
 
+export async function exportReportCsv(reportId) {
+  let headers
+  try {
+    headers = await buildAuthHeaders()
+  } catch {
+    throw new Error('Não foi possível autenticar a exportação. Entre novamente e tente de novo.')
+  }
+  if (!headers.Authorization) {
+    throw new Error('Entre novamente para exportar o relatório.')
+  }
+
+  let response
+  try {
+    response = await fetch(`${host}/v2/extract/export/${encodeURIComponent(reportId)}`, {
+      headers,
+      cache: 'no-store'
+    })
+  } catch {
+    throw new Error('Não foi possível baixar o CSV. Verifique sua conexão e tente novamente.')
+  }
+  if (!response.ok) {
+    throw new Error(response.status === 401
+      ? 'Sua sessão expirou. Entre novamente para exportar o relatório.'
+      : 'Não foi possível exportar o relatório. Tente novamente.')
+  }
+  try {
+    return await response.blob()
+  } catch {
+    throw new Error('Não foi possível baixar o CSV. Tente novamente.')
+  }
+}
+
 export async function processFiles(fileArray) {
   const form = new FormData()
   for (const f of fileArray) form.append('file', f)

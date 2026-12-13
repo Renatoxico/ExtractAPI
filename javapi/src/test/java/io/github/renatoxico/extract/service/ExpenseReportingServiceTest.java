@@ -112,4 +112,22 @@ class ExpenseReportingServiceTest {
             .isInstanceOf(ProcessingException.class)
             .hasFieldOrPropertyWithValue("errorCode", "REPORT_DATA_INVALID");
     }
+
+    @Test
+    void v2CsvNeutralizesFormulaCellsInTextColumnsOnly() {
+        ExpenseReport report = new ExpenseReport("report-123", owner);
+        List<Expense> rows = List.of(
+            new Expense(report, new BigDecimal("-5.00"), "=HYPERLINK(\"http://x\")", "15/03/2025", "@cmd"),
+            new Expense(report, new BigDecimal("3.00"), "+1+1", "15/03/2025", "-x"),
+            new Expense(report, new BigDecimal("2.00"), "\tTAB", "15/03/2025", "\rCR"),
+            new Expense(report, new BigDecimal("1.50"), "\nLF", "15/03/2025", "\nLINE FEED"),
+            new Expense(report, new BigDecimal("1.00"), "SAFE = ok", "15/03/2025", "Supermercado"));
+        when(expenseRepository.findAllByReport_IdOrderByAmountDescIdAsc("report-123")).thenReturn(rows);
+
+        String csv = new String(service.exportReportCsvV2("report-123"), StandardCharsets.UTF_8);
+
+        assertThat(csv).contains("\"'=HYPERLINK(\"\"http://x\"\")\"", "\"'@cmd\"", "\"'+1+1\"", "\"'-x\"",
+            "\"'\tTAB\"", "\"'\rCR\"", "\"'\nLF\"", "\"'\nLINE FEED\"", "\"SAFE = ok\"", "\"-5.00\"");
+        assertThat(csv).doesNotContain("\"=HYPERLINK", "\"@cmd", "\"'-5.00");
+    }
 }

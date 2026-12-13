@@ -1,16 +1,16 @@
 # Termos de Uso do Somai
 
-**Última atualização:** 31/10/2026
+**Última atualização:** 13/11/2026
 
 Estes Termos regulam o uso do Somai (site https://somai.renatoxico.net e app para iOS), oferecido por Renato Siqueira Dias Junior, CPF 135.4xx.xxx-x9 ("nós"). Ao criar uma conta ou usar o Somai, você concorda com estes Termos e com a [Política de Privacidade](/privacy). Se não concordar, não use o serviço.
 
 ## 1. O serviço
 
-O Somai lê extratos bancários e faturas de cartão de crédito em PDF enviados por você. Ele extrai as transações (data, descrição e valor) e gera um relatório de gastos por categoria. O relatório fica guardado no seu histórico e pode ser exportado em CSV.
+O Somai lê extratos bancários e faturas de cartão de crédito em PDF enviados por você. Ele extrai as transações (data, descrição e valor) e gera um relatório de gastos por categoria. O relatório fica guardado no seu histórico e pode ser exportado em CSV na web e no app iOS.
 
 - A extração é automática, a partir do texto do PDF. PDFs escaneados (imagem), protegidos por senha ou com layout fora do comum podem não ser lidos, ou podem ser lidos de forma parcial.
 - A categorização usa regras próprias e inteligência artificial (Google Gemini). Quando não há categoria disponível, o gasto aparece como "Outros / Transferências".
-- Limites atuais: até 6 PDFs por envio, com até 512 KB cada. Os limites podem mudar.
+- Limites atuais: até 6 PDFs por envio, com até 1 MB cada. Os limites podem mudar.
 - O Somai **não se conecta à sua conta bancária**, não pede senhas de banco e não faz pagamentos nem movimentações.
 
 ## 2. Não é aconselhamento financeiro
@@ -24,7 +24,7 @@ A extração e, principalmente, a categorização por IA **podem conter erros**:
 ## 4. Conta e acesso
 
 - Você precisa ter **18 anos ou mais**.
-- O login é feito com conta Google, conta Microsoft ou e-mail e senha (no app iOS), pelo Firebase Authentication. Você é responsável por manter seu acesso seguro e pelo que for feito na sua conta.
+- O login é feito com conta Google ou Microsoft, na web e no app iOS, pelo Firebase Authentication. Você é responsável por manter seu acesso seguro e pelo que for feito na sua conta.
 - A conta é pessoal e intransferível. Não compartilhe nem revenda o acesso.
 - Você pode excluir sua conta a qualquer momento. Para isso, use *Conta → Excluir conta*, no site ou no app, ou peça a exclusão por e-mail: diasrenato2@outlook.com. A exclusão apaga seus relatórios de forma definitiva.
 

@@ -99,4 +99,28 @@ class ExtractorServiceTest {
         assertThat(result).contains("150,00");
         assertThat(result).contains("SUPERMERCADO EXTRA");
     }
+
+    @Test
+    void shouldNotLogUploadedFilenames() throws IOException {
+        ch.qos.logback.classic.Logger logger =
+            (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(ExtractorService.class);
+        ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent> appender =
+            new ch.qos.logback.core.read.ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            extractorService.extractText(new MockMultipartFile(
+                "file", "carlos-pereira-extrato.pdf", "application/pdf", createPdfWithText("Hello")));
+            assertThatThrownBy(() -> extractorService.extractText(new MockMultipartFile(
+                "file", "carlos-pereira-corrompido.pdf", "application/pdf", new byte[] {1, 2, 3})))
+                .isInstanceOf(ProcessingException.class);
+            assertThat(appender.list).isNotEmpty();
+            assertThat(appender.list).allSatisfy(event -> {
+                assertThat(event.getFormattedMessage()).doesNotContain("carlos", ".pdf");
+                assertThat(String.valueOf(event.getThrowableProxy())).doesNotContain("carlos");
+            });
+        } finally {
+            logger.detachAppender(appender);
+        }
+    }
 }

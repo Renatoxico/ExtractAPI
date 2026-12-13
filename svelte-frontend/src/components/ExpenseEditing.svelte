@@ -1,7 +1,7 @@
 <script>
   import { tick } from 'svelte';
   import { addManualExpense, changeExpenseCategory, deleteExpense } from '../lib/api.js';
-  import { countExpensesByName, parseExpenseAmount, isExpenseDate } from '../lib/expenseEditing.js';
+  import { countExpensesByName, parseExpenseAmount, manualExpenseError, EXPENSE_NAME_MAX } from '../lib/expenseEditing.js';
   import { formatBRL, formatDate } from '../lib/formatters.js';
   import GroupedExpensesTable from './GroupedExpensesTable.svelte';
   import CategoryPicker from './CategoryPicker.svelte';
@@ -42,8 +42,9 @@
     if (pending) return;
     error = '';
     const parsed = parseExpenseAmount(amount);
-    if (mode === 'add' && (!name.trim() || parsed === null || !isExpenseDate(date))) {
-      error = 'Preencha a descrição, um valor maior que zero (ex.: 1.234,56) e uma data válida.';
+    const invalid = mode === 'add' ? manualExpenseError({ name, amount, date }) : '';
+    if (invalid) {
+      error = invalid;
       return;
     }
     if (mode !== 'delete' && !category) {
@@ -80,12 +81,12 @@
     <h2 id="expense-edit-title">{mode === 'add' ? 'Adicionar despesa' : mode === 'category' ? 'Alterar categoria' : 'Excluir despesa?'}</h2>
     {#if mode === 'add'}
       <label class="field">Descrição
-        <input type="text" bind:value={name} required disabled={pending} placeholder="Ex.: Almoço" />
+        <input type="text" bind:value={name} required maxlength={EXPENSE_NAME_MAX} disabled={pending} placeholder="Ex.: Almoço" />
       </label>
       <div class="form-row">
         <label class="field">Valor (R$)
           <input type="text" inputmode="decimal" bind:value={amount} onblur={formatAmount} required disabled={pending} placeholder="0,00" aria-describedby="amount-help" />
-          <small id="amount-help">Ex.: 1.234,56</small>
+          <small id="amount-help">Até 1.000.000,00 · ex.: 1.234,56</small>
         </label>
         <label class="field">Data
           <input type="date" bind:value={date} min="0001-01-01" max="9999-12-31" required disabled={pending} />

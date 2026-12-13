@@ -1,0 +1,28 @@
+{
+  "bank" : "ITAU",
+  "documentType" : "EXTRATO",
+  "reconciliation" : "MATCH",
+  "confidence" : "HIGH",
+  "ignoredIncome" : "3200.00",
+  "transactions" : [ {
+    "date" : "02/01/2025",
+    "description" : "PIX TRANSF FULANO02/01",
+    "amount" : "150.00",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "05/01/2025",
+    "description" : "PAY CONTA LUZ",
+    "amount" : "180.35",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "05/01/2025",
+    "description" : "TAR PACOTE ITAU",
+    "amount" : "54.90",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "15/01/2025",
+    "description" : "CARTAO PERSONNALITE PAGTO FATURA",
+    "amount" : "939.07",
+    "kind" : "DEBIT"
+  } ]
+}

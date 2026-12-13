@@ -50,14 +50,16 @@ public class ExtractionFacade {
             String reportId = report.getId();
             failedReportId = reportId;
 
-            for (MultipartFile file : files) {
-                String fileName = file.getOriginalFilename();
+            for (int index = 0; index < files.length; index++) {
+                MultipartFile file = files[index];
+                // Never echo the uploaded filename: it can contain personal data. Use the file position instead.
+                String fileLabel = "file " + (index + 1) + " of " + files.length;
                 try {
                     stage = ErrorRecorder.Stage.PDF_EXTRACTION;
                     String pdfText = extractorService.extractText(file);
                     if (pdfText == null || pdfText.isBlank()) {
                         throw new ProcessingException(
-                            "No text extracted from file: " + fileName,
+                            "No text extracted from " + fileLabel,
                             HttpStatus.UNPROCESSABLE_ENTITY,
                             "EMPTY_PDF_CONTENT"
                         );
@@ -66,14 +68,14 @@ public class ExtractionFacade {
                     objectifierService.process(report, pdfText);
                 } catch (ProcessingException ex) {
                     throw new ProcessingException(
-                        "Failed to process file '" + fileName + "': " + ex.getMessage(),
+                        "Failed to process " + fileLabel + ": " + ex.getMessage(),
                         ex.getHttpStatus(),
                         ex.getErrorCode(),
                         ex
                     );
                 } catch (Exception ex) {
                     throw new ProcessingException(
-                        "Failed to process file: " + fileName,
+                        "Failed to process " + fileLabel,
                         HttpStatus.INTERNAL_SERVER_ERROR,
                         "FILE_PROCESSING_ERROR",
                         ex

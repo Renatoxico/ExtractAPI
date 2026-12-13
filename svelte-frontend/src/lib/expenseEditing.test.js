@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   EXPENSE_CATEGORIES, parseExpenseAmount, isExpenseDate,
-  countExpensesByName, expenseEditingError
+  countExpensesByName, expenseEditingError,
+  manualExpenseError, EXPENSE_NAME_MAX, EXPENSE_AMOUNT_MAX
 } from './expenseEditing.js';
 import { CATEGORY_COLORS } from './categoryColors.js';
 import { categoryIcon } from './categoryIcons.js';
@@ -57,4 +58,26 @@ test('editing errors give actionable Portuguese copy without assuming a failed w
     assert.match(expenseEditingError(status), /Seus dados continuam na tela/);
     assert.match(expenseEditingError(status), /reabra o relatório/);
   }
+});
+
+test('amount accepts exactly the backend maximum and rejects anything above it', () => {
+  assert.equal(EXPENSE_AMOUNT_MAX, 1000000);
+  assert.equal(parseExpenseAmount('1.000.000,00'), 1000000);
+  assert.equal(parseExpenseAmount('1.000.000'), 1000000);
+  for (const input of ['1.000.000,01', '1.000.001', '99.999.999,99']) {
+    assert.equal(parseExpenseAmount(input), null, input);
+  }
+});
+
+test('manual expense form mirrors backend name, amount and date rules', () => {
+  const ok = { name: 'Almoço', amount: '12,50', date: '2026-11-04' };
+  assert.equal(manualExpenseError(ok), '');
+  assert.equal(manualExpenseError({ ...ok, name: 'N'.repeat(EXPENSE_NAME_MAX) }), '');
+  assert.equal(manualExpenseError({ ...ok, name: `  ${'N'.repeat(EXPENSE_NAME_MAX)}  ` }), '');
+  assert.match(manualExpenseError({ ...ok, name: 'N'.repeat(EXPENSE_NAME_MAX + 1) }), /120 caracteres/);
+  assert.match(manualExpenseError({ ...ok, name: '   ' }), /descrição/);
+  assert.match(manualExpenseError({ ...ok, amount: '0' }), /valor/);
+  assert.match(manualExpenseError({ ...ok, amount: '1,005' }), /2 casas/);
+  assert.match(manualExpenseError({ ...ok, amount: '1.000.000,01' }), /1.000.000,00/);
+  assert.match(manualExpenseError({ ...ok, date: '2026-02-30' }), /data/);
 });
