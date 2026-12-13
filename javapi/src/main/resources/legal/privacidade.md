@@ -29,7 +29,7 @@ O login é feito pelo **Firebase Authentication**, do Google: na web e no app iO
 
 - São aceitos até 6 arquivos PDF por envio, cada um com no máximo 1 MB.
 - O texto do PDF é lido **em memória** no nosso servidor. **O arquivo original não é gravado** em disco nem no banco de dados depois do processamento.
-- **O nome do arquivo** pode aparecer nos registros técnicos (logs) do servidor e em mensagens de erro. Por isso, recomendamos não colocar dados pessoais no nome do arquivo. Os logs são guardados pelo prazo do item 6.
+- **O nome do arquivo** não é gravado nos registros técnicos (logs) do servidor nem devolvido em mensagens de erro. Registramos apenas o tamanho e o tipo do arquivo.
 
 ### 2.3 Transações extraídas e relatórios
 

@@ -51,7 +51,7 @@ public class ExtractController {
             } catch (Exception ex) {
                 errorRecorder.record("TEXT_EXTRACTION_ERROR", ErrorRecorder.Stage.RAW_TEXT, null, correlationId, Map.of());
                 throw new ProcessingException(
-                    "Failed to extract text from file: " + file.getOriginalFilename(),
+                    "Failed to extract text from file",
                     HttpStatus.INTERNAL_SERVER_ERROR,
                     "TEXT_EXTRACTION_ERROR",
                     ex

@@ -41,6 +41,7 @@ class LegalDocumentServiceTest {
         assertThat(text).contains("Política de Privacidade do Somai");
         assertThat(text).contains("13/11/2026", "1 MB", "CSV na web e no app iOS", "conta Google ou Microsoft");
         assertThat(text).contains("Google Fonts", "endereço IP");
+        assertThat(text).contains("não é gravado nos registros técnicos").doesNotContain("pode aparecer nos registros técnicos");
         assertThat(text).doesNotContain("512 KB", "e-mail e senha", "Quem guarda a senha");
         assertThat(text).contains("Não tratamos dados de menores de 18 anos. O serviço é destinado apenas a maiores de idade.");
         assertThat(text).contains("Lei nº 13.709/2018");
