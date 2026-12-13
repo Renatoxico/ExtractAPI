@@ -1,0 +1,36 @@
+Itaú Unibanco S.A.
+itaucard Mastercard Platinum
+Fatura do cartão de crédito
+Titular MARIA EXEMPLO
+Vencimento 10/02/2025
+Total desta fatura 939,07
+Pagamento mínimo 93,90
+Resumo da fatura
+Total da fatura anterior 1.500,00
+(-) Pagamentos efetuados 1.500,00
+Lançamentos atuais 939,07
+Total desta fatura 939,07
+Lançamentos: compras e saques
+MARIA EXEMPLO (final 1234)
+DATA ESTABELECIMENTO VALOR EM R$
+26/12 LOJA EXEMPLO 02/10 150,00 05/01 POSTO EXEMPLO 180,50
+07/01 SUPERMERCADO EXEMPLO 432,17 10/01 DROGARIA EXEMPLO 58,90
+15/01 RESTAURANTE COM NOME MUITO
+LONGO UNIDADE CENTRO 96,40
+20/01 ESTORNO LOJA EXEMPLO -50,00
+Lançamentos internacionais
+DATA ESTABELECIMENTO US$ R$
+22/01 SPOTIFY 5,99 34,88
+Dólar de conversão R$ 5,82
+22/01 IOF COMPRA INTERNACIONAL 1,22
+Lançamentos: produtos e serviços
+25/01 ANUIDADE DIFERENCIADA 03/12 35,00
+Total dos lançamentos atuais 939,07
+Compras parceladas - próximas faturas
+26/12 LOJA EXEMPLO 03/10 150,00
+02/02 ELETRO EXEMPLO 02/05 300,00
+Total para próximas faturas 450,00
+Limites de crédito
+Limite total de crédito 8.000,00
+Encargos financeiros
+Juros do rotativo 14,90% a.m.

@@ -1,0 +1,28 @@
+{
+  "bank" : "BANCO_DO_BRASIL",
+  "documentType" : "EXTRATO",
+  "reconciliation" : "MATCH",
+  "confidence" : "HIGH",
+  "ignoredIncome" : "2000.00",
+  "transactions" : [ {
+    "date" : "03/01/2025",
+    "description" : "Pix - Enviado LOJA EXEMPLO",
+    "amount" : "350.00",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "05/01/2025",
+    "description" : "Pagto cartão crédito",
+    "amount" : "608.42",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "06/01/2025",
+    "description" : "Compra com Cartão SUPERMERCADO EXEMPLO",
+    "amount" : "45.90",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "10/01/2025",
+    "description" : "Tarifa Pacote de Serviços",
+    "amount" : "39.90",
+    "kind" : "DEBIT"
+  } ]
+}

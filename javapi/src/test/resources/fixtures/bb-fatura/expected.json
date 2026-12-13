@@ -1,0 +1,33 @@
+{
+  "bank" : "BANCO_DO_BRASIL",
+  "documentType" : "FATURA",
+  "reconciliation" : "MATCH",
+  "confidence" : "HIGH",
+  "ignoredIncome" : "0",
+  "transactions" : [ {
+    "date" : "22/01/2025",
+    "description" : "SUPERMERCADO EXEMPLO SAO PAULO BR",
+    "amount" : "312.45",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "25/01/2025",
+    "description" : "POSTO EXEMPLO CAMPINAS BR",
+    "amount" : "180.00",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "28/01/2025",
+    "description" : "NETFLIX.COM SAO PAULO BR",
+    "amount" : "55.90",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "30/01/2025",
+    "description" : "STEAM GAMES BELLEVUE US",
+    "amount" : "58.04",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "30/01/2025",
+    "description" : "IOF COMPRA EXTERIOR BR",
+    "amount" : "2.03",
+    "kind" : "FEE"
+  } ]
+}

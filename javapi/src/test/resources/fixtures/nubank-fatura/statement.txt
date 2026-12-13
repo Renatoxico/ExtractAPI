@@ -1,0 +1,29 @@
+Nu Pagamentos S.A. - Instituição de Pagamento
+CNPJ 18.236.120/0001-58
+Olá, Maria Exemplo
+Esta é a sua fatura de março, no valor de R$ 1.398,82
+Data de vencimento: 15 MAR 2025
+Período vigente: 06 FEV a 06 MAR
+RESUMO DA FATURA ATUAL
+Fatura anterior R$ 1.200,00
+Pagamento recebido −R$ 1.200,00
+Total de compras de todos os cartões, a vista e parcelado R$ 1.398,82
+Outros lançamentos R$ 0,00
+Total a pagar R$ 1.398,82
+Pagamento mínimo para não ficar em atraso R$ 209,82
+Limite total R$ 5.000,00
+Limite disponível R$ 3.601,18
+TRANSAÇÕES DE 06 FEV A 06 MAR
+06 FEV Pagamento em 06 FEV −R$ 1.200,00
+07 FEV •••• 1234 Uber *Uber *Trip R$ 23,45
+09 FEV •••• 1234 Mercado Livre - Parcela 2/3 R$ 150,00
+12 FEV •••• 1234 Amazon Web Services USD 10,00
+Conversão: USD 1 = R$ 5,8230
+Valor convertido R$ 58,23
+13 FEV •••• 1234 IOF de "Amazon Web Services" R$ 2,04
+15 FEV •••• 1234 Estorno de "Loja Exemplo" −R$ 30,00
+20 FEV •••• 5678 Ifood *Restaurante Exemplo R$ 87,60
+22 FEV •••• 1234 Posto Exemplo R$ 200,00
+01 MAR •••• 1234 Netflix.Com R$ 55,90
+03 MAR •••• 5678 Supermercado Exemplo Ltda R$ 851,60
+Em caso de dúvidas, acesse o app. Juros do rotativo: 14,00% a.m.

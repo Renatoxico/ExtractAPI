@@ -1,0 +1,18 @@
+Extrato de Conta Corrente
+Banco do Brasil S.A.
+Agência 1234-5 Conta corrente 12345-6 MARIA EXEMPLO
+Período do extrato 01/01/2025 até 31/01/2025
+Dia Lote Documento Histórico Valor
+31/12/2024 0000 Saldo Anterior 1.250,00 C
+02/01/2025 14397 Pix - Recebido 2.000,00 C
+02/01 09:15 00012345678 FULANO DE TAL
+03/01/2025 13105 Pix - Enviado 350,00 D
+03/01 14:20 LOJA EXEMPLO
+05/01/2025 14175 Pagto cartão crédito 608,42 D
+OUROCARD VISA
+06/01/2025 9903 BB RF CP Automático +500,00 C
+06/01/2025 13013 Compra com Cartão 45,90 D
+06/01 11:00 SUPERMERCADO EXEMPLO
+10/01/2025 9903 Tarifa Pacote de Serviços 39,90 D
+31/01/2025 S A L D O 2.705,78 C
+Ouvidoria BB 0800 729 5678

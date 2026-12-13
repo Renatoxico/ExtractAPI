@@ -1,0 +1,12 @@
+Banco Inter S.A.
+CNPJ 00.416.968/0001-01
+Extrato Conta Corrente
+Maria Exemplo Agência 0001 Conta 1234567-8
+Período: 01/01/2025 a 31/01/2025
+Saldo total R$ 960,50
+1 de Janeiro de 2025 Saldo do dia: R$ 1.050,00
+Pix recebido: "Cp :12345678-EMPRESA EXEMPLO" R$ 1.500,00 R$ 2.500,00
+Pix enviado: "Cp :87654321-FULANO DE TAL" -R$ 1.450,00 R$ 1.050,00
+5 de Janeiro de 2025 Saldo do dia: R$ 960,50
+Compra no debito: "No estabelecimento MERCADO EXEMPLO" -R$ 89,50 R$ 960,50
+Fale com a gente: SAC 0800 940 9999

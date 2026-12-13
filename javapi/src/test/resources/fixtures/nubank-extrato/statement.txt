@@ -1,0 +1,25 @@
+Nu Pagamentos S.A. - Instituição de Pagamento
+CNPJ 18.236.120/0001-58
+Extrato de conta
+Maria Exemplo Agência 0001 Conta 1234567-8
+01 DE JANEIRO DE 2025 a 31 DE JANEIRO DE 2025
+VALORES EM R$
+Saldo inicial 500,00
+Rendimento líquido +1,23
+Total de entradas +3.501,23
+Total de saídas -1.640,00
+Saldo final do período 2.361,23
+Movimentações
+02 JAN 2025 Total de entradas + 3.500,00
+Transferência recebida pelo Pix EMPRESA EXEMPLO LTDA - 11.222.333/0001-44 3.500,00
+Total de saídas - 1.200,00
+Transferência enviada pelo Pix FULANO DE TAL - •••.123.456-•• 1.000,00
+Compra no débito Padaria Exemplo 200,00
+05 JAN 2025 Total de saídas - 140,00
+Pagamento de boleto efetuado CONDOMINIO EXEMPLO 120,00
+Compra no débito Farmacia Exemplo 20,00
+10 JAN 2025 Total de entradas + 1,23
+Rendimento da conta 1,23
+15 JAN 2025 Total de saídas - 300,00
+Aplicação RDB 300,00
+Tem alguma dúvida? Mande uma mensagem para nosso time de atendimento pelo app.

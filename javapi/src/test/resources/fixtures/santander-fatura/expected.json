@@ -1,0 +1,38 @@
+{
+  "bank" : "SANTANDER",
+  "documentType" : "FATURA",
+  "reconciliation" : "MATCH",
+  "confidence" : "HIGH",
+  "ignoredIncome" : "0",
+  "transactions" : [ {
+    "date" : "05/02/2025",
+    "description" : "ESTORNO LOJA EXEMPLO",
+    "amount" : "-50.00",
+    "kind" : "REFUND"
+  }, {
+    "date" : "26/11/2024",
+    "description" : "LOJA EXEMPLO 03/10",
+    "amount" : "250.00",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "10/01/2025",
+    "description" : "UBER* TRIP",
+    "amount" : "19.90",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "15/01/2025",
+    "description" : "IFOOD *RESTAURANTE",
+    "amount" : "64.30",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "18/01/2025",
+    "description" : "PAG*STEAM",
+    "amount" : "49.99",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "20/01/2025",
+    "description" : "AMAZON WEB SERVICES",
+    "amount" : "74.89",
+    "kind" : "PURCHASE"
+  } ]
+}

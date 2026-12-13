@@ -1,0 +1,18 @@
+{
+  "bank" : "INTER",
+  "documentType" : "EXTRATO",
+  "reconciliation" : "UNAVAILABLE",
+  "confidence" : "MEDIUM",
+  "ignoredIncome" : "1500.00",
+  "transactions" : [ {
+    "date" : "01/01/2025",
+    "description" : "Pix enviado: \"Cp :87654321-FULANO DE TAL\"",
+    "amount" : "1450.00",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "05/01/2025",
+    "description" : "Compra no debito: \"No estabelecimento MERCADO EXEMPLO\"",
+    "amount" : "89.50",
+    "kind" : "DEBIT"
+  } ]
+}

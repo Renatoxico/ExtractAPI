@@ -1,0 +1,28 @@
+{
+  "bank" : "NUBANK",
+  "documentType" : "EXTRATO",
+  "reconciliation" : "MATCH",
+  "confidence" : "HIGH",
+  "ignoredIncome" : "3501.23",
+  "transactions" : [ {
+    "date" : "02/01/2025",
+    "description" : "Transferência enviada pelo Pix FULANO DE TAL - •••.123.456-••",
+    "amount" : "1000.00",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "02/01/2025",
+    "description" : "Compra no débito Padaria Exemplo",
+    "amount" : "200.00",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "05/01/2025",
+    "description" : "Pagamento de boleto efetuado CONDOMINIO EXEMPLO",
+    "amount" : "120.00",
+    "kind" : "DEBIT"
+  }, {
+    "date" : "05/01/2025",
+    "description" : "Compra no débito Farmacia Exemplo",
+    "amount" : "20.00",
+    "kind" : "DEBIT"
+  } ]
+}

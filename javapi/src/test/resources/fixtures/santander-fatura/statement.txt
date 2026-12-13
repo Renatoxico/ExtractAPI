@@ -1,0 +1,26 @@
+Banco Santander (Brasil) S.A.
+SANTANDER SX VISA
+Fatura de cartão de crédito
+Vencimento 20/02/2025
+Total a Pagar R$ 409,08
+Resumo da Fatura
+Saldo Anterior 1.100,00
+(-) Pagamento e Demais Créditos -1.150,00
+(+) Total Despesas/Débitos no Brasil 384,19
+(+) Total Despesas/Débitos no Exterior 74,89
+Total a Pagar 409,08
+Detalhamento da Fatura
+MARIA EXEMPLO - 4321 XXXX XXXX 1234
+Pagamento e Demais Créditos
+03/02 DEB AUTOM DE FATURA EM C/C -1.100,00
+05/02 ESTORNO LOJA EXEMPLO -50,00
+Parcelamentos
+26/11 LOJA EXEMPLO 03/10 250,00
+Despesas
+10/01 UBER* TRIP 19,90
+15/01 IFOOD *RESTAURANTE 64,30
+18/01 PAG*STEAM 49,99
+Despesas no exterior VALOR EM US$ VALOR EM R$
+20/01 AMAZON WEB SERVICES 12,89 74,89
+Compras parceladas - próximas faturas
+26/11 LOJA EXEMPLO 04/10 250,00
