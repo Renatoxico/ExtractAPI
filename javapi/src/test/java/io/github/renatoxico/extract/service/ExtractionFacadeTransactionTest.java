@@ -81,7 +81,8 @@ class ExtractionFacadeTransactionTest {
         assertThatThrownBy(() -> extractionFacade.process(
             new MockMultipartFile[]{first, second}, ownerId))
             .isInstanceOf(ProcessingException.class)
-            .hasMessageContaining("second.pdf")
+            .hasMessageContaining("file 2 of 2")
+            .hasMessageNotContaining("second.pdf")
             .hasFieldOrPropertyWithValue("errorCode", "PDF_EXTRACTION_FAILED");
 
         verify(errorRecorder).record(eq("PDF_EXTRACTION_FAILED"), eq(ErrorRecorder.Stage.PDF_EXTRACTION),
