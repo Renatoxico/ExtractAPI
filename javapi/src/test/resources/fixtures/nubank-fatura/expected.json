@@ -1,0 +1,53 @@
+{
+  "bank" : "NUBANK",
+  "documentType" : "FATURA",
+  "reconciliation" : "MATCH",
+  "confidence" : "HIGH",
+  "ignoredIncome" : "0",
+  "transactions" : [ {
+    "date" : "07/02/2025",
+    "description" : "Uber *Uber *Trip",
+    "amount" : "23.45",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "09/02/2025",
+    "description" : "Mercado Livre - Parcela 2/3",
+    "amount" : "150.00",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "12/02/2025",
+    "description" : "Amazon Web Services",
+    "amount" : "58.23",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "13/02/2025",
+    "description" : "IOF de \"Amazon Web Services\"",
+    "amount" : "2.04",
+    "kind" : "FEE"
+  }, {
+    "date" : "15/02/2025",
+    "description" : "Estorno de \"Loja Exemplo\"",
+    "amount" : "-30.00",
+    "kind" : "REFUND"
+  }, {
+    "date" : "20/02/2025",
+    "description" : "Ifood *Restaurante Exemplo",
+    "amount" : "87.60",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "22/02/2025",
+    "description" : "Posto Exemplo",
+    "amount" : "200.00",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "01/03/2025",
+    "description" : "Netflix.Com",
+    "amount" : "55.90",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "03/03/2025",
+    "description" : "Supermercado Exemplo Ltda",
+    "amount" : "851.60",
+    "kind" : "PURCHASE"
+  } ]
+}

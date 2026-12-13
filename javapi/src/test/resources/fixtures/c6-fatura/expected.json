@@ -1,0 +1,48 @@
+{
+  "bank" : "C6",
+  "documentType" : "FATURA",
+  "reconciliation" : "MATCH",
+  "confidence" : "HIGH",
+  "ignoredIncome" : "0",
+  "transactions" : [ {
+    "date" : "02/02/2025",
+    "description" : "Ifood",
+    "amount" : "45.90",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "03/02/2025",
+    "description" : "Uber",
+    "amount" : "22.10",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "05/02/2025",
+    "description" : "Amazon Prime Canais",
+    "amount" : "19.90",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "10/02/2025",
+    "description" : "Loja Exemplo - Parcela 1/4",
+    "amount" : "150.00",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "12/02/2025",
+    "description" : "Apple.com/bill",
+    "amount" : "58.79",
+    "kind" : "PURCHASE"
+  }, {
+    "date" : "12/02/2025",
+    "description" : "IOF Transações Exterior",
+    "amount" : "2.06",
+    "kind" : "FEE"
+  }, {
+    "date" : "14/02/2025",
+    "description" : "Estorno Uber",
+    "amount" : "-22.10",
+    "kind" : "REFUND"
+  }, {
+    "date" : "20/02/2025",
+    "description" : "Supermercado Exemplo",
+    "amount" : "465.54",
+    "kind" : "PURCHASE"
+  } ]
+}

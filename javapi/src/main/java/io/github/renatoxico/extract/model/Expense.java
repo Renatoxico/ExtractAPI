@@ -38,6 +38,10 @@ public class Expense {
     @Column(name = "date")
     private String date;
 
+    /** Set by the parser when it could not verify this row against the document's own totals. */
+    @Column(name = "needs_review", nullable = false, columnDefinition = "boolean default false")
+    private boolean needsReview;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "report_id", nullable = false)
     private ExpenseReport report;
@@ -106,6 +110,14 @@ public class Expense {
 
     public void setDate(String date) {
         this.date = date;
+    }
+
+    public boolean isNeedsReview() {
+        return needsReview;
+    }
+
+    public void setNeedsReview(boolean needsReview) {
+        this.needsReview = needsReview;
     }
 
     public String getReportId() {

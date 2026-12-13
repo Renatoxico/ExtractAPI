@@ -1,0 +1,18 @@
+C6 Bank
+Banco C6 S.A. CNPJ 31.872.495/0001-72
+Fatura do cartão C6 Carbon
+Vencimento: 05/03/2025
+Valor da fatura: R$ 742,19
+Transações do cartão final 9876
+Data Estabelecimento Valor
+02 fev Ifood 45,90
+03 fev Uber 22,10
+05 fev Amazon Prime Canais 19,90
+10 fev Loja Exemplo - Parcela 1/4 150,00
+12 fev Apple.com/bill USD 9,99
+Cotação USD: R$ 5,88
+Valor em R$: 58,79
+12 fev IOF Transações Exterior 2,06
+14 fev Estorno Uber -22,10
+20 fev Supermercado Exemplo 465,54
+Total 742,19
