@@ -6,10 +6,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test --test-isolation=none"
+    "test": "node --test"
   },
   "dependencies": {
-    "chart.js": "^4.4.0",
     "firebase": "^12.16.0"
   },
   "devDependencies": {

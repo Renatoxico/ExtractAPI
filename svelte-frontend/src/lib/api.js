@@ -32,6 +32,19 @@ export function changeExpenseCategory(reportId, expenseName, newCategory) {
   return editExpenses(reportId, '/category', 'PATCH', { expenseName, newCategory })
 }
 
+export function changeExpenseCategories(reportId, expenseNames, newCategory) {
+  return editExpenses(reportId, '/category/batch', 'PATCH', { expenseNames, newCategory })
+}
+
+/** "Está certo": the user checked a flagged row. Resolves to the report's updated quality. */
+export function acknowledgeReview(reportId, expenseId) {
+  return editExpenses(reportId, `/${encodeURIComponent(expenseId)}/review-ack`, 'POST')
+}
+
+export function undoReviewAck(reportId, expenseId) {
+  return editExpenses(reportId, `/${encodeURIComponent(expenseId)}/review-ack`, 'DELETE')
+}
+
 export function deleteExpense(reportId, expenseId) {
   return editExpenses(reportId, `/${encodeURIComponent(expenseId)}`, 'DELETE')
 }
@@ -72,6 +85,44 @@ export async function fetchSummary(reportId) {
   }
 
   return json
+}
+
+async function getJson(path, failureMessage) {
+  const headers = await buildAuthHeaders()
+  let res
+  try {
+    res = await fetch(`${host}${path}`, { headers })
+  } catch {
+    const err = new Error(failureMessage)
+    err.errorCode = 'NETWORK_ERROR'
+    err.details = null
+    throw err
+  }
+  let json = null
+  try {
+    json = await res.json()
+  } catch {
+    json = null
+  }
+  if (!res.ok) {
+    const err = new Error(json?.message ?? failureMessage)
+    err.errorCode = json?.errorCode ?? `HTTP_${res.status}`
+    err.details = json?.details ?? null
+    throw err
+  }
+  return json
+}
+
+/** How far the report's reading can be trusted, and which rows still need a look. */
+export function fetchQuality(reportId) {
+  return getJson(`/v2/extract/summary/${encodeURIComponent(reportId)}/quality`,
+    'Não foi possível carregar a conferência do relatório.')
+}
+
+/** Highlights computed by the API: category shares, weekly rhythm, regulars, spending over time. */
+export function fetchInsights(reportId) {
+  return getJson(`/v2/extract/summary/${encodeURIComponent(reportId)}/insights`,
+    'Não foi possível carregar os destaques do relatório.')
 }
 
 export async function fetchReportHistory() {
