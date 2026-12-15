@@ -32,6 +32,7 @@ class ExpenseReportingServiceTest {
     @Mock ExpenseRepository expenseRepository;
     @Mock ExpenseReportRepository reportRepository;
     @Mock AppUserRepository appUserRepository;
+    @Mock io.github.renatoxico.extract.repo.ReportParseSummaryRepository parseSummaryRepository;
     @Mock AppUser owner;
 
     private ExpenseReportingService service;
@@ -39,7 +40,7 @@ class ExpenseReportingServiceTest {
     @BeforeEach
     void setUp() {
         service = new ExpenseReportingService(
-            expenseRepository, reportRepository, appUserRepository, new V2ReportMapper());
+            expenseRepository, reportRepository, appUserRepository, new V2ReportMapper(), parseSummaryRepository);
     }
 
     @Test
@@ -70,10 +71,6 @@ class ExpenseReportingServiceTest {
         when(expenseRepository.findExpenseDataByReportId(reportId)).thenReturn(expenses);
         when(expenseRepository.findExpenseGroupsByReportId(reportId)).thenReturn(List.of(
             new ExpenseGroup("MARKET", new BigDecimal("100.00"), 1L, "Supermercado")));
-        when(expenseRepository.findCategorySummariesByReportId(reportId)).thenReturn(List.of(
-            new CategorySummary("Supermercado", new BigDecimal("100.00"), 1L),
-            new CategorySummary(null, new BigDecimal("30.00"), 1L),
-            new CategorySummary("Moradia / Contas", new BigDecimal("90.00"), 1L)));
 
         ReportData result = service.getReport(reportId);
 
@@ -82,10 +79,25 @@ class ExpenseReportingServiceTest {
             .containsExactly(1L, 1L, 1L);
         assertThat(result.categorySummaries()).extracting(CategorySummary::occurrenceCount)
             .satisfies(counts -> assertThat(counts.stream().mapToLong(Long::longValue).sum()).isEqualTo(3));
+        assertThat(result.categorySummaries()).extracting(CategorySummary::category)
+            .containsExactly("Supermercado", "Moradia / Contas", "Outros / Transferências");
         assertThat(result.highlights().largestExpense().expenseId()).isEqualTo(1L);
         assertThat(result.highlights().mostActiveDay().date()).isEqualTo("15/03/2025");
         assertThat(result.highlights().mostActiveDay().transactionCount()).isEqualTo(2);
         assertThat(result.highlights().highestSpendingDay().date()).isEqualTo("15/03/2025");
+    }
+
+    @Test
+    void blankAndMissingCategoriesFoldIntoOneOutrosEntry() {
+        List<CategorySummary> summaries = ExpenseReportingService.categorySummaries(List.of(
+            new ExpenseData(1L, "A", new BigDecimal("10.00"), "15/03/2025", null),
+            new ExpenseData(2L, "B", new BigDecimal("5.00"), "15/03/2025", "  "),
+            new ExpenseData(3L, "C", new BigDecimal("20.00"), "15/03/2025", "Outros / Transferências"),
+            new ExpenseData(4L, "D", new BigDecimal("40.00"), "15/03/2025", "Supermercado")));
+
+        assertThat(summaries).containsExactly(
+            new CategorySummary("Supermercado", new BigDecimal("40.00"), 1L),
+            new CategorySummary("Outros / Transferências", new BigDecimal("35.00"), 3L));
     }
 
     @Test

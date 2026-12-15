@@ -1,5 +1,6 @@
 package io.github.renatoxico.extract.service;
 
+import io.github.renatoxico.extract.api.v2.CategoryBatchCorrectionRequest;
 import io.github.renatoxico.extract.api.v2.CategoryCorrectionRequest;
 import io.github.renatoxico.extract.api.v2.ManualExpenseRequest;
 import io.github.renatoxico.extract.exception.ProcessingException;
@@ -14,13 +15,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class ExpenseEditingService {
     static final int MAX_NAME_LENGTH = 120;
+    static final int MAX_BATCH_NAMES = 200;
     static final BigDecimal MAX_AMOUNT = new BigDecimal("1000000");
 
     private final ExpenseReportAccessService accessService;
@@ -55,6 +60,52 @@ public class ExpenseEditingService {
         }
         expenses.flush();
         return reportingService.getReport(reportId);
+    }
+
+    /**
+     * Same as {@link #correctCategory} for several merchant names at once (the web's bulk edit).
+     * All names must exist in the report, otherwise nothing changes.
+     */
+    @Transactional
+    public ReportData correctCategories(String reportId, Long userId, CategoryBatchCorrectionRequest request) {
+        accessService.requireOwnership(reportId, userId);
+        requireCategory(request.newCategory());
+        List<String> names = request.expenseNames() == null ? List.of()
+            : request.expenseNames().stream().distinct().toList();
+        if (names.isEmpty()) throw invalid("expenseNames is required");
+        if (names.size() > MAX_BATCH_NAMES) throw invalid("expenseNames must have at most " + MAX_BATCH_NAMES + " names");
+        for (String name : names) requireText(name, "expenseNames");
+        // Lock and check every name before changing any, so a bad name leaves the report as it was.
+        List<Expense> matches = new ArrayList<>();
+        for (String name : names) {
+            var rows = expenses.lockByReportAndName(reportId, name);
+            if (rows.isEmpty()) throw expenseNotFound();
+            matches.addAll(rows);
+        }
+        for (Expense expense : matches) {
+            changes.save(new ExpenseCategoryChange(expense, request.newCategory()));
+            expense.setCategory(request.newCategory());
+            expense.setCategorySource("USER");
+        }
+        expenses.flush();
+        return reportingService.getReport(reportId);
+    }
+
+    /**
+     * Records that the user checked a row the parser flagged and found it correct ("Está certo"),
+     * or takes that back. The row leaves (or rejoins) the report's review list.
+     */
+    @Transactional
+    public void setReviewAcknowledged(String reportId, Long userId, Long expenseId, boolean acknowledged) {
+        accessService.requireOwnership(reportId, userId);
+        if (expenseId == null || expenseId <= 0) throw invalid("expenseId must be positive");
+        Expense expense = expenses.lockByReportAndId(reportId, expenseId).orElseThrow(this::expenseNotFound);
+        if (acknowledged) {
+            if (expense.getReviewAckAt() == null) expense.setReviewAckAt(Instant.now());
+        } else {
+            expense.setReviewAckAt(null);
+        }
+        expenses.flush();
     }
 
     @Transactional

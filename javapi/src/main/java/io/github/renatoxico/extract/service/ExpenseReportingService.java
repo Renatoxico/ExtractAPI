@@ -10,10 +10,12 @@ import io.github.renatoxico.extract.model.ExpenseData;
 import io.github.renatoxico.extract.model.ExpenseReport;
 import io.github.renatoxico.extract.model.ReportData;
 import io.github.renatoxico.extract.model.ReportHighlights;
+import io.github.renatoxico.extract.model.ReportParseSummary;
 import io.github.renatoxico.extract.model.ReportSummary;
 import io.github.renatoxico.extract.repo.AppUserRepository;
 import io.github.renatoxico.extract.repo.ExpenseReportRepository;
 import io.github.renatoxico.extract.repo.ExpenseRepository;
+import io.github.renatoxico.extract.repo.ReportParseSummaryRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,9 +24,12 @@ import java.io.StringWriter;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,22 +38,27 @@ import java.util.Map;
 public class ExpenseReportingService {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final DateTimeFormatter V2_DATE = DateTimeFormatter.ISO_LOCAL_DATE;
+    private static final DateTimeFormatter STORED_DATE =
+        DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(java.time.format.ResolverStyle.STRICT);
 
     private final ExpenseRepository expenseRepository;
     private final ExpenseReportRepository reportRepository;
     private final AppUserRepository appUserRepository;
     private final V2ReportMapper v2ReportMapper;
+    private final ReportParseSummaryRepository parseSummaryRepository;
 
     public ExpenseReportingService(
         ExpenseRepository expenseRepository,
         ExpenseReportRepository reportRepository,
         AppUserRepository appUserRepository,
-        V2ReportMapper v2ReportMapper
+        V2ReportMapper v2ReportMapper,
+        ReportParseSummaryRepository parseSummaryRepository
     ) {
         this.expenseRepository = expenseRepository;
         this.reportRepository = reportRepository;
         this.appUserRepository = appUserRepository;
         this.v2ReportMapper = v2ReportMapper;
+        this.parseSummaryRepository = parseSummaryRepository;
     }
 
     @Transactional
@@ -72,14 +82,72 @@ public class ExpenseReportingService {
             report.getCreatedAt(),
             expenses,
             expenseRepository.findExpenseGroupsByReportId(reportId),
-            expenseRepository.findCategorySummariesByReportId(reportId),
+            categorySummaries(expenses),
             buildHighlights(expenses)
         );
     }
 
     @Transactional(readOnly = true)
     public List<ReportSummary> getReportSummaries(Long ownerId) {
-        return reportRepository.findSummariesByOwnerId(ownerId);
+        List<ReportSummary> summaries = reportRepository.findSummariesByOwnerId(ownerId);
+        if (summaries.isEmpty()) return summaries;
+
+        Map<String, LocalDate[]> periods = new HashMap<>();
+        for (Object[] row : expenseRepository.findReportDatesByOwnerId(ownerId)) {
+            LocalDate date = parseStoredDate((String) row[1]);
+            if (date == null) continue;
+            periods.merge((String) row[0], new LocalDate[]{date, date}, (a, b) -> new LocalDate[]{
+                a[0].isBefore(b[0]) ? a[0] : b[0], a[1].isAfter(b[1]) ? a[1] : b[1]});
+        }
+        Map<String, List<ReportParseSummary>> documents = new HashMap<>();
+        for (ReportParseSummary document : parseSummaryRepository.findByOwnerId(ownerId)) {
+            documents.computeIfAbsent(document.getReportId(), ignored -> new ArrayList<>()).add(document);
+        }
+
+        return summaries.stream().map(summary -> {
+            LocalDate[] period = periods.get(summary.reportId());
+            List<ReportParseSummary> docs = documents.getOrDefault(summary.reportId(), List.of());
+            return new ReportSummary(
+                summary.reportId(), summary.createdAt(), summary.total(), summary.countExpenses(),
+                period == null ? null : period[0], period == null ? null : period[1],
+                docs.stream().map(ReportParseSummary::getBank).distinct().toList(),
+                docs.stream().map(ReportParseSummary::getDocumentType).distinct().toList(),
+                weakestConfidence(docs));
+        }).toList();
+    }
+
+    /**
+     * One total per category, built from the rows. Blank and missing categories fold into
+     * "Outros / Transferências" (the rule both clients use), so the list never holds two
+     * entries that display under the same name.
+     */
+    static List<CategorySummary> categorySummaries(List<ExpenseData> expenses) {
+        Map<String, BigDecimal> totals = new LinkedHashMap<>();
+        Map<String, Long> counts = new HashMap<>();
+        for (ExpenseData expense : expenses) {
+            String key = ReportInsightsService.categoryKey(expense.category());
+            totals.merge(key, expense.amount() == null ? BigDecimal.ZERO : expense.amount(), BigDecimal::add);
+            counts.merge(key, 1L, Long::sum);
+        }
+        return totals.entrySet().stream()
+            .sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+            .map(entry -> new CategorySummary(entry.getKey(), entry.getValue(), counts.get(entry.getKey())))
+            .toList();
+    }
+
+    private static String weakestConfidence(List<ReportParseSummary> documents) {
+        List<String> order = List.of("LOW", "MEDIUM", "HIGH");
+        return documents.stream().map(ReportParseSummary::getConfidence)
+            .min(Comparator.comparingInt(order::indexOf)).orElse("UNKNOWN");
+    }
+
+    private static LocalDate parseStoredDate(String date) {
+        if (date == null) return null;
+        try {
+            return LocalDate.parse(date, STORED_DATE);
+        } catch (java.time.format.DateTimeParseException ex) {
+            return null;
+        }
     }
 
     @Transactional(readOnly = true)

@@ -49,7 +49,12 @@ public class V2ReportMapper {
             summary.reportId(),
             summary.createdAt(),
             summary.total(),
-            summary.countExpenses()
+            summary.countExpenses(),
+            summary.periodStart(),
+            summary.periodEnd(),
+            summary.banks(),
+            summary.documentTypes(),
+            summary.confidence()
         );
     }
 

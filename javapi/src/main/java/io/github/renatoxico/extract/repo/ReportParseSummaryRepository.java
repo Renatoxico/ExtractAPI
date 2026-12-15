@@ -11,6 +11,9 @@ public interface ReportParseSummaryRepository extends JpaRepository<ReportParseS
     @Query("SELECT s FROM ReportParseSummary s WHERE s.report.id = :reportId ORDER BY s.id")
     List<ReportParseSummary> findByReportId(@Param("reportId") String reportId);
 
-    @Query("SELECT e.id FROM Expense e WHERE e.report.id = :reportId AND e.needsReview = true ORDER BY e.id")
+    @Query("SELECT e.id FROM Expense e WHERE e.report.id = :reportId AND e.needsReview = true AND e.reviewAckAt IS NULL ORDER BY e.id")
     List<Long> findReviewExpenseIds(@Param("reportId") String reportId);
+
+    @Query("SELECT s FROM ReportParseSummary s WHERE s.report.owner.id = :ownerId ORDER BY s.id")
+    List<ReportParseSummary> findByOwnerId(@Param("ownerId") Long ownerId);
 }

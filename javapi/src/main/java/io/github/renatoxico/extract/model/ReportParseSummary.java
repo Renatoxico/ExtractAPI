@@ -81,6 +81,7 @@ public class ReportParseSummary {
     }
 
     public Long getId() { return id; }
+    public String getReportId() { return report == null ? null : report.getId(); }
     public String getBank() { return bank; }
     public String getDocumentType() { return documentType; }
     public String getConfidence() { return confidence; }

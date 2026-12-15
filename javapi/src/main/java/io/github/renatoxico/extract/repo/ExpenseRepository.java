@@ -73,4 +73,8 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
         """)
     List<CategorySummary> findCategorySummariesByReportId(@Param("reportId") String reportId);
 
+
+    /** Report id and stored date (dd/MM/yyyy) of every expense the user owns, for the history's periods. */
+    @Query("SELECT expense.report.id, expense.date FROM Expense expense WHERE expense.report.owner.id = :ownerId")
+    List<Object[]> findReportDatesByOwnerId(@Param("ownerId") Long ownerId);
 }

@@ -11,6 +11,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 
 @Entity
 @Table(name = "expense")
@@ -41,6 +42,10 @@ public class Expense {
     /** Set by the parser when it could not verify this row against the document's own totals. */
     @Column(name = "needs_review", nullable = false, columnDefinition = "boolean default false")
     private boolean needsReview;
+
+    /** When the user confirmed a flagged row as correct; null while it is still pending. */
+    @Column(name = "review_ack_at")
+    private Instant reviewAckAt;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "report_id", nullable = false)
@@ -118,6 +123,14 @@ public class Expense {
 
     public void setNeedsReview(boolean needsReview) {
         this.needsReview = needsReview;
+    }
+
+    public Instant getReviewAckAt() {
+        return reviewAckAt;
+    }
+
+    public void setReviewAckAt(Instant reviewAckAt) {
+        this.reviewAckAt = reviewAckAt;
     }
 
     public String getReportId() {

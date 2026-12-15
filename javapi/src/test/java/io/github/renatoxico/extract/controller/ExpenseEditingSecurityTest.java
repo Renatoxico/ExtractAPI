@@ -35,13 +35,17 @@ class ExpenseEditingSecurityTest {
     @MockitoBean FirebaseAuth firebaseAuth;
     @MockitoBean AppUserService users;
     @MockitoBean ExpenseEditingService editing;
+    @MockitoBean io.github.renatoxico.extract.service.ParsingQualityService quality;
 
     @ParameterizedTest
-    @ValueSource(strings = {"POST", "PATCH", "DELETE"})
+    @ValueSource(strings = {"POST", "PATCH", "DELETE", "PATCH_BATCH", "ACK", "UNDO_ACK"})
     void everyEditingEndpointRequiresAuthentication(String method) throws Exception {
         var request = switch (method) {
             case "POST" -> post("/v2/reports/own/expenses");
             case "PATCH" -> patch("/v2/reports/own/expenses/category");
+            case "PATCH_BATCH" -> patch("/v2/reports/own/expenses/category/batch");
+            case "ACK" -> post("/v2/reports/own/expenses/1/review-ack");
+            case "UNDO_ACK" -> delete("/v2/reports/own/expenses/1/review-ack");
             default -> delete("/v2/reports/own/expenses/1");
         };
         mvc.perform(request.contentType("application/json").content("{}"))
@@ -49,7 +53,7 @@ class ExpenseEditingSecurityTest {
             .andExpect(jsonPath("$.errorCode").value("AUTH_TOKEN_MISSING"))
             .andExpect(jsonPath("$.message").isString())
             .andExpect(jsonPath("$.timestamp").exists());
-        verifyNoInteractions(editing);
+        verifyNoInteractions(editing, quality);
     }
 
     @Test

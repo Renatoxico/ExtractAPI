@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DataJpaTest
 @org.springframework.boot.autoconfigure.ImportAutoConfiguration(org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration.class)
 @Import({ExpenseEditingService.class, ExpenseReportAccessService.class, ExpenseReportingService.class,
-    V2ReportMapper.class, ExpenseEditingController.class})
+    V2ReportMapper.class, ExpenseEditingController.class, ParsingQualityService.class})
 class ExpenseEditingIntegrationTest {
     @Autowired ExpenseEditingController controller;
     @Autowired ExpenseEditingService editing;
@@ -206,6 +206,82 @@ class ExpenseEditingIntegrationTest {
     @ValueSource(strings = {"abc", "0", "-1", "999999999999999999999999"})
     void invalidDeleteIdUsesNormalError(String id) throws Exception {
         normalError(mvc.perform(delete(BASE + "/" + id)), 400);
+    }
+
+    @Test
+    void reviewAckTakesARowOffTheReviewListAndUndoPutsItBack() throws Exception {
+        jdbc.update("UPDATE expense SET needs_review = true WHERE id IN (?, ?)", first, second);
+
+        mvc.perform(post(BASE + "/" + first + "/review-ack"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.reviewExpenseIds.length()").value(1))
+            .andExpect(jsonPath("$.reviewExpenseIds[0]").value(second));
+        // Repeating it keeps the first confirmation time.
+        var firstAck = jdbc.queryForObject("SELECT review_ack_at FROM expense WHERE id = ?", java.sql.Timestamp.class, first);
+        mvc.perform(post(BASE + "/" + first + "/review-ack")).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject("SELECT review_ack_at FROM expense WHERE id = ?", java.sql.Timestamp.class, first))
+            .isEqualTo(firstAck);
+
+        mvc.perform(delete(BASE + "/" + first + "/review-ack"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.reviewExpenseIds.length()").value(2));
+    }
+
+    @Test
+    void reviewAckRequiresTheExpenseInThePathReport() throws Exception {
+        for (Long id : java.util.List.of(999999L, foreign, sameOwnerOtherReport)) {
+            normalError(mvc.perform(post(BASE + "/" + id + "/review-ack")), 404)
+                .andExpect(jsonPath("$.errorCode").value("EXPENSE_NOT_FOUND"));
+        }
+        normalError(mvc.perform(post("/v2/reports/foreign/expenses/" + foreign + "/review-ack")), 404);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM expense WHERE review_ack_at IS NOT NULL", Long.class)).isZero();
+    }
+
+    @Test
+    void batchCorrectionMovesEveryNamedMerchantAndAuditsEachRow() throws Exception {
+        expense("own", "CAFE", "5.00");
+        mvc.perform(patch(BASE + "/category/batch").contentType("application/json")
+                .content("{\"expenseNames\":[\"SHOP\",\"CAFE\",\"SHOP\"],\"newCategory\":\"Supermercado\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.categorySummaries.length()").value(1))
+            .andExpect(jsonPath("$.categorySummaries[0].category").value("Supermercado"))
+            .andExpect(jsonPath("$.categorySummaries[0].totalAmount").value(35));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM expense_category_change", Long.class)).isEqualTo(3);
+        assertThat(jdbc.queryForList("SELECT category FROM expense WHERE report_id <> 'own'", String.class))
+            .containsOnly("Transporte / Auto");
+    }
+
+    @Test
+    void batchCorrectionWithAnUnknownNameChangesNothing() throws Exception {
+        normalError(mvc.perform(patch(BASE + "/category/batch").contentType("application/json")
+                .content("{\"expenseNames\":[\"SHOP\",\"NOPE\"],\"newCategory\":\"Supermercado\"}")), 404)
+            .andExpect(jsonPath("$.errorCode").value("EXPENSE_NOT_FOUND"));
+        normalError(mvc.perform(patch(BASE + "/category/batch").contentType("application/json")
+                .content("{\"expenseNames\":[],\"newCategory\":\"Supermercado\"}")), 400);
+        normalError(mvc.perform(patch(BASE + "/category/batch").contentType("application/json")
+                .content("{\"expenseNames\":[\"SHOP\"],\"newCategory\":\"Nope\"}")), 400);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM expense_category_change", Long.class)).isZero();
+        assertThat(jdbc.queryForList("SELECT DISTINCT category FROM expense", String.class)).containsOnly("Transporte / Auto");
+    }
+
+    @Test
+    void historyListsPeriodBanksAndWeakestConfidence() {
+        jdbc.update("UPDATE expense SET date = '28/02/2025' WHERE id = ?", second);
+        jdbc.update("INSERT INTO report_parse_summary(report_id, bank, document_type, confidence, confidence_score, "
+            + "reconciliation_status, extracted_total, transaction_count, review_count, warnings, created_at) "
+            + "VALUES ('own', 'SANTANDER', 'FATURA', 'HIGH', 100, 'MATCH', 30, 2, 0, '', CURRENT_TIMESTAMP), "
+            + "('own', 'SANTANDER', 'EXTRATO', 'MEDIUM', 70, 'PARTIAL', 0, 0, 0, '', CURRENT_TIMESTAMP)");
+
+        var own = reporting.getReportSummaries(userId).stream().filter(r -> r.reportId().equals("own")).findFirst().orElseThrow();
+        assertThat(own.periodStart()).isEqualTo(java.time.LocalDate.of(2025, 1, 1));
+        assertThat(own.periodEnd()).isEqualTo(java.time.LocalDate.of(2025, 2, 28));
+        assertThat(own.banks()).containsExactly("SANTANDER");
+        assertThat(own.documentTypes()).containsExactly("FATURA", "EXTRATO");
+        assertThat(own.confidence()).isEqualTo("MEDIUM");
+
+        var older = reporting.getReportSummaries(userId).stream().filter(r -> r.reportId().equals("same-owner")).findFirst().orElseThrow();
+        assertThat(older.banks()).isEmpty();
+        assertThat(older.confidence()).isEqualTo("UNKNOWN");
     }
 
     private ResultActions normalError(ResultActions result, int statusCode) throws Exception {

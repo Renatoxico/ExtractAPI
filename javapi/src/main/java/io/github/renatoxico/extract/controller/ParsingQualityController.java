@@ -28,7 +28,7 @@ public class ParsingQualityController {
         @PathVariable String reportId,
         @AuthenticationPrincipal AuthenticatedUserPrincipal principal
     ) {
-        if (reportId == null || !reportId.matches("[A-Za-z0-9]{1,32}")) {
+        if (reportId == null || !reportId.matches("[A-Za-z0-9_-]{1,32}")) {
             throw new ProcessingException("Invalid report ID", HttpStatus.BAD_REQUEST, "INVALID_REPORT_ID");
         }
         accessService.requireOwnership(reportId, principal.localUserId());
