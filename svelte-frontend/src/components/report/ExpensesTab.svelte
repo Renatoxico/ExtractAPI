@@ -261,7 +261,7 @@
 <AddExpenseDialog bind:open={addOpen} defaultDate={latestDate} onSave={saveNew} />
 
 <style>
-  .expenses { display: flex; flex-direction: column; gap: 1rem; }
+  .expenses { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
   .search { flex: 1 1 280px; display: flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0 0.85rem; border-radius: var(--radius-sm); background: var(--card-raised); border: 1px solid var(--line-strong); }
   .search:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
@@ -275,7 +275,8 @@
   .bulk .num { color: #a7d7c2; margin-left: 0.4rem; }
   .bulk-actions { display: flex; gap: 0.5rem; }
   .bulk kbd { background: rgba(0, 0, 0, 0.15); color: var(--primary-ink); border-color: rgba(0, 0, 0, 0.2); }
-  .table-wrap { overflow-x: auto; }
+  /* Size containment: the table scrolls inside the card instead of widening the page on phones. */
+  .table-wrap { overflow-x: auto; contain: inline-size; -webkit-overflow-scrolling: touch; }
   table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 0.9rem; }
   th { padding: 0.85rem 0.6rem; text-align: left; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
   td { padding: 0.55rem 0.6rem; border-top: 1px solid var(--line); vertical-align: middle; }
