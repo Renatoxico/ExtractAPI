@@ -65,6 +65,7 @@
 
 <style>
   .map { display: grid; gap: 1.25rem; }
+  .map > * { min-width: 0; }
   .map.with-list { grid-template-columns: minmax(0, 1.25fr) minmax(260px, 1fr); }
   .treemap { position: relative; height: 340px; }
   .compact .treemap { height: 220px; }
@@ -95,7 +96,7 @@
   .bar { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.06); }
   .bar span { display: block; height: 100%; border-radius: 2px; background: var(--c); }
   @media (max-width: 860px) {
-    .map.with-list { grid-template-columns: 1fr; }
+    .map.with-list { grid-template-columns: minmax(0, 1fr); }
     .treemap { height: 260px; }
   }
 </style>
