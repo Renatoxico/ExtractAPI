@@ -1,6 +1,7 @@
 import { auth } from './firebase.js'
 import { describeAccountDeletionFailure } from './accountDeletion.js'
 import { expenseEditingError } from './expenseEditing.js'
+import { readJson, responseError, unexpectedResponseError } from './apiResponse.js'
 
 export const host = import.meta.env.VITE_API_URL
 
@@ -75,14 +76,10 @@ export async function fetchSummary(reportId) {
     throw err
   }
 
-  const json = await res.json()
+  const json = await readJson(res)
 
-  if (!res.ok) {
-    const err = new Error(json.message ?? 'Erro desconhecido')
-    err.errorCode = json.errorCode ?? `HTTP_${res.status}`
-    err.details = json.details ?? null
-    throw err
-  }
+  if (!res.ok) throw responseError(res, json, 'Erro desconhecido')
+  if (json === null) throw unexpectedResponseError(res)
 
   return json
 }
@@ -137,14 +134,10 @@ export async function fetchReportHistory() {
     throw err
   }
 
-  const json = await res.json()
+  const json = await readJson(res)
 
-  if (!res.ok) {
-    const err = new Error(json.message ?? 'Erro ao carregar o histórico')
-    err.errorCode = json.errorCode ?? `HTTP_${res.status}`
-    err.details = json.details ?? null
-    throw err
-  }
+  if (!res.ok) throw responseError(res, json, 'Erro ao carregar o histórico')
+  if (json === null) throw unexpectedResponseError(res)
 
   return json
 }
@@ -200,14 +193,10 @@ export async function processFiles(fileArray) {
     throw err
   }
 
-  const json = await res.json()
+  const json = await readJson(res)
 
-  if (!res.ok) {
-    const err = new Error(json.message ?? 'Erro desconhecido')
-    err.errorCode = json.errorCode ?? `HTTP_${res.status}`
-    err.details = json.details ?? null
-    throw err
-  }
+  if (!res.ok) throw responseError(res, json, 'Erro desconhecido')
+  if (json === null) throw unexpectedResponseError(res)
 
   return json
 }
