@@ -75,6 +75,87 @@ class StatementParserTest {
     }
 
     @Test
+    void santanderBrlAndUsdColumnsUseTheRateLineAndCountTheIof() {
+        ParseResult result = parse("""
+            Banco Santander (Brasil) S.A.
+            Fatura de cartão de crédito
+            Vencimento 10/08/2026
+            Despesas R$ US$
+            @ 02/07 DL *UBERRIDES 26,79
+            @ 02/07 DL *UBERRIDES 21,79
+            03/07 QMS520TECHNOLOGYINTLDA 22,24 4,04
+            COTAÇÃO DOLAR R$ 5,5058
+            IOF DESPESA NO EXTERIOR 0,78
+            VALOR TOTAL 71,60 34,04
+            """);
+        assertThat(result.transactions()).extracting(ParsedTransaction::description).containsExactly(
+            "DL *UBERRIDES", "DL *UBERRIDES", "QMS520TECHNOLOGYINTLDA", "IOF DESPESA NO EXTERIOR - QMS520TECHNOLOGYINTLDA");
+        assertThat(result.transactions()).extracting(ParsedTransaction::amount)
+            .usingElementComparator(java.math.BigDecimal::compareTo)
+            .containsExactly(new java.math.BigDecimal("26.79"), new java.math.BigDecimal("21.79"),
+                new java.math.BigDecimal("22.24"), new java.math.BigDecimal("0.78"));
+        assertThat(result.transactions().get(3).kind()).isEqualTo(ParsedTransaction.Kind.FEE);
+        assertThat(result.transactions().get(3).date()).isEqualTo("03/07/2026");
+        assertThat(result.reconciliation().status()).isEqualTo(Status.MATCH);
+        assertThat(result.transactions()).allSatisfy(tx -> assertThat(tx.reviewReasons()).isEmpty());
+    }
+
+    @Test
+    void santanderIconColumnReadAsADigitStillStartsARowAndTheBillTotalWins() {
+        // Layout of a real Santander bill (values invented): the "@" icon column comes out of PDF text
+        // extraction as a lone digit, and the summary lists "(+)" parts before the bill's own total.
+        ParseResult result = parse("""
+            Banco Santander (Brasil) S.A.
+            Fatura de cartão de crédito
+            Vencimento 15/07/2026
+            Pagamento e Demais Créditos
+            Compra Data Descrição Parcela R$ US$
+             09/06 PAGAMENTO DE FATURA-INTERNET -100,00
+            Parcelamentos
+            Compra Data Descrição Parcela R$ US$
+            3 16/03 ACADEMIA EXEMPLO 04/06 119,90
+            Despesas
+            Compra Data Descrição Parcela R$ US$
+             04/07 LOJA EXEMPLO 12,30
+            2 06/07 DL *UBERRIDES 25,54
+             12/06 SERVICO EXTERIOR 136,41 25,00
+            COTAÇÃO DOLAR R$ 5,4563
+            IOF DESPESA NO EXTERIOR 4,77
+            VALOR TOTAL 298,92 25,00
+            Resumo da Fatura
+            Saldo Anterior 100,00
+            (+) Total Despesas/Débitos no Brasil 162,51
+            (+) Total Despesas/Débitos no Exterior 136,41 25,00
+            (-) Total de pagamentos 100,00
+            (=) Saldo Desta Fatura 298,92
+            """);
+        assertThat(result.transactions()).extracting(ParsedTransaction::description).containsExactly(
+            "ACADEMIA EXEMPLO 04/06", "LOJA EXEMPLO", "DL *UBERRIDES", "SERVICO EXTERIOR",
+            "IOF DESPESA NO EXTERIOR - SERVICO EXTERIOR");
+        assertThat(result.reconciliation()).isEqualTo(new Reconciliation(Status.MATCH,
+            new java.math.BigDecimal("298.92"), new java.math.BigDecimal("298.92")));
+        assertThat(result.confidence()).isEqualTo(ParseResult.Confidence.HIGH);
+    }
+
+    @Test
+    void summaryPartsAreNeverTheBillTotal() {
+        ParseResult result = parse("Fatura\nVencimento 10/02/2025\n(+) Total Despesas no Brasil 10,00\n05/01 LOJA 10,00\n06/01 OUTRA 5,00");
+        assertThat(result.reconciliation().status()).isEqualTo(Status.UNAVAILABLE);
+    }
+
+    @Test
+    void usdColumnFirstIsAlsoResolvedByTheRate() {
+        ParseResult result = parse("Fatura\n03/07/2026 LOJA EXTERIOR 4,04 22,24\nCotacao dolar R$ 5,5058\n04/07/2026 LOJA 10,00");
+        assertThat(result.transactions().getFirst().amount()).isEqualByComparingTo("22.24");
+    }
+
+    @Test
+    void iofLineWithoutAForeignPurchaseAboveIsNotGuessed() {
+        ParseResult result = parse("Fatura\n03/07/2026 LOJA 10,00\nIOF DESPESA NO EXTERIOR 0,78");
+        assertThat(result.transactions()).extracting(ParsedTransaction::description).containsExactly("LOJA");
+    }
+
+    @Test
     void foreignOnlyRowWithoutBrlIsReportedNotGuessed() {
         ParseResult result = parse("Fatura\n15/03/2025 AMAZON USD 10,00\n16/03/2025 LOJA 5,00");
         assertThat(result.transactions()).extracting(ParsedTransaction::description).containsExactly("LOJA");

@@ -45,11 +45,18 @@ public final class StatementParser {
     private static final Pattern TOTAL_LABEL = Pattern.compile(
         "(total (desta|da) fatura|valor total|total a pagar|total da sua fatura|saldo (total|atual) da fatura|"
         + "total (dos )?lancamentos( atuais)?|valor da fatura|total de compras|total (das )?despesas|"
-        + "total geral|total fatura|^total\\b)");
+        + "total geral|total fatura|saldo desta fatura|^total\\b)");
+    /** "(+) Total Despesas no Brasil 6.257,05" is one part of the bill, never the bill's total. */
+    private static final Pattern SUMMARY_PART = Pattern.compile("^\\(?[+-]\\)");
     private static final Pattern PREVIOUS_BALANCE = Pattern.compile("(saldo anterior|fatura anterior|saldo da fatura anterior|total da fatura anterior)");
     private static final Pattern SUMMARY_PAYMENT = Pattern.compile("^(\\(-\\) )?(pagamentos?( efetuados?| recebidos?)?|pagamentos? e (demais )?creditos|creditos e pagamentos)\\b(?!.*minimo)");
     /** Exchange-rate lines ("Cotação: USD 1 = R$ 5,82") must never be mistaken for a converted value. */
     private static final Pattern RATE_LINE = Pattern.compile("(cotacao|taxa de cambio|dolar de conversao|\\b1 ?= ?r\\$|= ?r\\$)");
+    /** The rate itself on a rate line: "COTAÇÃO DOLAR R$ 5,5058" -> 5,5058. */
+    private static final Pattern RATE_VALUE = Pattern.compile("(\\d{1,3}),(\\d{2,6})(?!\\d)");
+    /** Undated IOF line printed under an international purchase ("IOF DESPESA NO EXTERIOR 0,78"). */
+    private static final Pattern IOF_LINE = Pattern.compile("^iof\\b");
+    private static final BigDecimal RATE_TOLERANCE = new BigDecimal("0.05");
     /** Second line of an account-statement row (payer/payee, time of a PIX). */
     private static final Pattern COMPLEMENT_LINE = Pattern.compile("^(rem|des|favorecido|pagador|origem|destino|recebedor)\\b ?:");
     private static final Pattern TIME_PREFIX = Pattern.compile("^\\d{2}:\\d{2}(:\\d{2})?\\s*(\\d{6,}\\s*)?");
@@ -213,10 +220,23 @@ public final class StatementParser {
         boolean skipping = false;
         boolean creditSection = false;
 
+        Tx foreignAbove = null;
+
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
             if (row.date == null) {
                 String n = row.norm;
+                if (!skipping && foreignAbove != null && IOF_LINE.matcher(n).find() && row.brl().size() == 1) {
+                    // The bill's total includes this IOF, so it is spending: a fee on the purchase's date.
+                    Amount iof = row.brl().getFirst();
+                    if (iof.value().signum() != 0 && iof.sign() != Sign.NEGATIVE) {
+                        draft.add(new Tx(foreignAbove.date, Text.clean(row.desc + " - " + foreignAbove.description),
+                            iof.value(), false, Kind.FEE));
+                    }
+                    foreignAbove = null;
+                    continue;
+                }
+                if (!RATE_LINE.matcher(n).find()) foreignAbove = null;
                 boolean bareHeader = row.brl().isEmpty() && n.length() < 70;
                 if ((bareHeader && SKIP_SECTION.matcher(n).find()) || (n.length() < 70 && FUTURE_SECTION.matcher(n).find())) {
                     if (!skipping) draft.warnings.add("FUTURE_INSTALLMENTS_SKIPPED");
@@ -237,6 +257,7 @@ public final class StatementParser {
                 if (!skipping) harvestFaturaSummary(row, totals, previousBalances, summaryPayments);
                 continue;
             }
+            foreignAbove = null;
             if (skipping) continue;
             if (row.descNorm.isEmpty() && row.amounts.isEmpty()) continue;
             if (SUMMARY_START.matcher(row.descNorm).find()) {
@@ -249,6 +270,7 @@ public final class StatementParser {
             Amount chosen = null;
             List<String> reasons = new ArrayList<>();
             boolean multi = false;
+            boolean foreignRow = row.hasForeign();
 
             if (brl.isEmpty()) {
                 if (row.hasForeign()) {
@@ -281,8 +303,14 @@ public final class StatementParser {
             if (chosen == null) {
                 List<Amount> nonZero = brl.stream().filter(a -> a.value().signum() != 0).toList();
                 if (nonZero.isEmpty()) continue;
+                Amount converted = nonZero.size() == 2 ? convertedByRate(nonZero, rows, i) : null;
                 if (nonZero.size() == 1) {
                     chosen = nonZero.getFirst();
+                } else if (converted != null) {
+                    // "22,24  4,04" with "COTAÇÃO DOLAR R$ 5,5058" below: the BRL column is the one
+                    // that equals the other times the rate, whichever side it is printed on.
+                    chosen = converted;
+                    foreignRow = true;
                 } else {
                     multi = true;
                     draft.hadMultiAmountRows = true;
@@ -316,6 +344,7 @@ public final class StatementParser {
             tx.reviewReasons.addAll(reasons);
             tx.multiAmount = multi;
             draft.add(tx);
+            if (foreignRow && kind == Kind.PURCHASE) foreignAbove = tx;
         }
 
         BigDecimal net = draft.spending.stream().map(Tx::spendingAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -323,6 +352,28 @@ public final class StatementParser {
         if (draft.reconciliation.status() == Status.MISMATCH) draft.warnings.add("TOTAL_MISMATCH");
         if (draft.reconciliation.status() == Status.UNAVAILABLE) draft.warnings.add("TOTAL_NOT_FOUND");
         return draft;
+    }
+
+    /**
+     * For a row with a BRL and a USD column and no currency marks, the exchange-rate line printed just
+     * below it says which is which. Returns the BRL amount, or null when no rate line proves it.
+     */
+    private static Amount convertedByRate(List<Amount> pair, List<Row> rows, int i) {
+        for (int j = i + 1; j <= Math.min(i + 2, rows.size() - 1); j++) {
+            Row next = rows.get(j);
+            if (next.date != null) break;
+            if (!RATE_LINE.matcher(next.norm).find()) continue;
+            java.util.regex.Matcher m = RATE_VALUE.matcher(next.raw);
+            BigDecimal rate = null;
+            while (m.find()) rate = new BigDecimal(m.group(1) + "." + m.group(2));
+            if (rate == null || rate.signum() == 0) return null;
+            Amount a = pair.get(0);
+            Amount b = pair.get(1);
+            if (b.value().multiply(rate).subtract(a.value()).abs().compareTo(RATE_TOLERANCE) <= 0) return a;
+            if (a.value().multiply(rate).subtract(b.value()).abs().compareTo(RATE_TOLERANCE) <= 0) return b;
+            return null;
+        }
+        return null;
     }
 
     private static boolean isContinuation(Row next) {
@@ -339,8 +390,9 @@ public final class StatementParser {
             previous.add(value);
         } else if (SUMMARY_PAYMENT.matcher(n).find()) {
             payments.add(value);
-        } else if (TOTAL_LABEL.matcher(n).find() && !OFFER_NOISE.matcher(n).find()) {
-            totals.add(value);
+        } else if (TOTAL_LABEL.matcher(n).find() && !OFFER_NOISE.matcher(n).find() && !SUMMARY_PART.matcher(n).find()) {
+            // "VALOR TOTAL 5.679,22 34,04": bills with a USD column print both totals on one line.
+            for (Amount amount : brl) if (!totals.contains(amount.value())) totals.add(amount.value());
         }
     }
 

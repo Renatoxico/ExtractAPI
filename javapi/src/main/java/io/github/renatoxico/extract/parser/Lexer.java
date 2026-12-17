@@ -29,8 +29,15 @@ final class Lexer {
         "(?:(?<d>\\d{2})(?<sep>[/.-])(?<m>\\d{2})(?:\\k<sep>(?<y>\\d{4}|\\d{2}))?"
         + "|(?<d2>\\d{1,2})(?:\\s*(?:de\\s+)?|[/-])" + MONTH_WORD + "(?:(?:\\s*(?:de\\s+)?|[/-])(?<y2>\\d{4}))?)";
 
+    /**
+     * Some bills print an icon in a column before the date (Santander marks online and contactless
+     * purchases with "@"), and PDF text extraction can turn that glyph into a lone digit: "2 06/07 DL
+     * *UBERRIDES 25,54". Up to two symbols, or one lone digit followed by a space, are skipped.
+     */
+    private static final String ROW_ICONS = "(?:(?:[@#•·►▸*\\p{So}\\p{Co}]\\s*){1,2}|\\d\\s+(?=\\d{2}[/.-]))?";
+
     private static final Pattern LEADING_DATE = Pattern.compile(
-        "^\\s*" + DATE_BODY + "(?=$|[\\s:;,|-])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+        "^\\s*" + ROW_ICONS + DATE_BODY + "(?=$|[\\s:;,|-])", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
     private static final Pattern ANY_DATE = Pattern.compile(
         "(?<![\\d/.])" + DATE_BODY + "(?![\\d/]|\\.\\d)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
