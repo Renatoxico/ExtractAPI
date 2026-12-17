@@ -95,7 +95,7 @@ class ClassificationPipelinePostgresIntegrationTest {
               AND column_name = 'input_payload'
             """, String.class);
 
-        assertThat(currentVersion).isEqualTo("12");
+        assertThat(currentVersion).isEqualTo("13");
         assertThat(inputType).isEqualTo("jsonb");
     }
 
